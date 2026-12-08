@@ -5,13 +5,17 @@ import { createPortal } from 'react-dom';
 import {
   ChevronDownIcon,
   HeartIcon,
+  HomeIcon,
+  InfoIcon,
   LogOutIcon,
   MapPinIcon,
   MenuIcon,
   PackageIcon,
+  PhoneIcon,
   SearchIcon,
   ShieldCheckIcon,
   ShoppingCartIcon,
+  StoreIcon,
   UserIcon,
   XIcon
 } from 'lucide-react';
@@ -21,6 +25,7 @@ import { Logo } from './Logo';
 
 export function Navbar() {
   const { cartCount, openCartDrawer, closeCartDrawer, user, logout, categories, wishlist, products } = useStore();
+  const activeCategories = categories.filter((c) => c.active !== false);
   const favoritesCount = products.length
     ? wishlist.filter((id) => products.some((p) => p.id === id)).length
     : wishlist.length;
@@ -72,6 +77,11 @@ export function Navbar() {
   const navPill = ({ isActive }: { isActive: boolean }) =>
     `inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-colors xl:px-4 ${
       isActive ? 'bg-[#2A8A21] text-white shadow-sm' : 'text-ink/80 hover:bg-[#E9F7E8] hover:text-[#15571E]'
+    }`;
+
+  const drawerItem = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+      isActive ? 'bg-[#E9F7E8] text-[#15571E]' : 'text-ink hover:bg-[#E9F7E8]/70 hover:text-[#15571E]'
     }`;
 
   return (
@@ -126,9 +136,7 @@ export function Navbar() {
                     All Store Products
                   </Link>
                   <div className="my-1 h-px bg-line" />
-                  {categories
-                    .filter((c) => c.active !== false)
-                    .map((c) => (
+                  {activeCategories.map((c) => (
                       <Link
                         key={c.id}
                         to={`/shop?category=${c.slug}`}
@@ -200,7 +208,7 @@ export function Navbar() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.96 }}
                   transition={{ duration: 0.16 }}
-                  className="absolute right-0 top-12 w-56 origin-top-right rounded-2xl border border-line bg-surface p-1.5 shadow-lift"
+                  className="absolute right-0 top-12 z-50 w-56 origin-top-right rounded-2xl border border-line bg-surface p-1.5 shadow-lift"
                 >
                   <div className="px-3 py-2">
                     <p className="truncate text-sm font-semibold">{user.name}</p>
@@ -325,43 +333,77 @@ export function Navbar() {
                     <XIcon className="h-5 w-5" />
                   </button>
                 </div>
-                <nav className="mt-6 flex flex-col gap-1">
-                  <Link to="/" className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#E9F7E8]">Home</Link>
-                  <Link to="/shop" className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#E9F7E8]">All products</Link>
-                  <Link to="/favorites" className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#E9F7E8]">
-                    <span>Saved favorites</span>
-                    <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-600">{favoritesCount}</span>
-                  </Link>
-                  <Link to="/cart" className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#E9F7E8]">Your cart ({cartCount})</Link>
-                  <div className="my-1.5 h-px bg-line" />
-                  <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-muted">Categories</p>
-                  {categories
-                    .filter((c) => c.active !== false)
-                    .map((c) => (
-                      <Link
-                        key={c.id}
-                        to={`/shop?category=${c.slug || c.id}`}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium hover:bg-[#E9F7E8]"
-                      >
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-[#2A8A21]" aria-hidden />
-                        <span>{c.name}</span>
-                      </Link>
-                    ))}
-                  <div className="my-1.5 h-px bg-line" />
-                  <Link to="/about" className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#E9F7E8]">About</Link>
-                  <Link to="/contact" className="rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-[#E9F7E8]">Contact</Link>
+                <nav className="mt-6 flex flex-col gap-1.5">
+                  <NavLink to="/" end className={drawerItem}>
+                    <span className="flex items-center gap-3">
+                      <HomeIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
+                      <span>Home</span>
+                    </span>
+                  </NavLink>
+
+                  <NavLink to="/shop" className={drawerItem}>
+                    <span className="flex items-center gap-3">
+                      <StoreIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
+                      <span>All products</span>
+                    </span>
+                  </NavLink>
+
+                  <NavLink to="/favorites" className={drawerItem}>
+                    <span className="flex items-center gap-3">
+                      <HeartIcon className="h-4 w-4 shrink-0 text-rose-500" />
+                      <span>Saved favorites</span>
+                    </span>
+                    <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-600">
+                      {favoritesCount}
+                    </span>
+                  </NavLink>
+
+                  <NavLink to="/cart" className={drawerItem}>
+                    <span className="flex items-center gap-3">
+                      <ShoppingCartIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
+                      <span>Your cart</span>
+                    </span>
+                    <span className="rounded-full bg-[#E9F7E8] px-2 py-0.5 text-xs font-bold text-[#15571E]">
+                      {cartCount}
+                    </span>
+                  </NavLink>
+
+                  <div className="my-2 h-px bg-line" />
+
+                  <NavLink to="/about" className={drawerItem}>
+                    <span className="flex items-center gap-3">
+                      <InfoIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
+                      <span>About</span>
+                    </span>
+                  </NavLink>
+
+                  <NavLink to="/contact" className={drawerItem}>
+                    <span className="flex items-center gap-3">
+                      <PhoneIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
+                      <span>Contact</span>
+                    </span>
+                  </NavLink>
                 </nav>
                 <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4 text-sm">
                   {user ? (
                     <Link
                       to={user.role === 'admin' ? '/admin' : '/account'}
-                      className="rounded-xl px-3 py-2.5 font-medium hover:bg-[#E9F7E8]"
+                      className="flex items-center gap-2.5 rounded-xl bg-[#E9F7E8]/70 px-3.5 py-2.5 font-semibold text-[#15571E] hover:bg-[#E9F7E8]"
                     >
-                      {user.role === 'admin' ? 'Admin dashboard' : 'My account & orders'}
+                      {user.role === 'admin' ? (
+                        <ShieldCheckIcon className="h-4 w-4 shrink-0" />
+                      ) : (
+                        <PackageIcon className="h-4 w-4 shrink-0" />
+                      )}
+                      <span>{user.role === 'admin' ? 'Admin dashboard' : 'My account & orders'}</span>
                     </Link>
                   ) : (
-                    <Link to="/login" className="rounded-xl px-3 py-2.5 font-medium hover:bg-[#E9F7E8]">
-                      Customer sign in / register
+                    <Link
+                      to="/login"
+                      className="flex items-center gap-2.5 rounded-xl bg-[#2A8A21] px-3.5 py-2.5 font-semibold text-white hover:bg-[#15571E]"
+                    >
+                      <UserIcon className="h-4 w-4 shrink-0" />
+                      <span>Customer sign in / register</span>
                     </Link>
                   )}
                 </div>

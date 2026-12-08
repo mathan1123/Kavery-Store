@@ -156,7 +156,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [orderSummary, setOrderSummary] = useState<OrderSummary | null>(null);
 
   const [carts, setCarts] = usePersistentState<Record<string, CartItem[]>>(`${KEY}carts`, {});
-  const [wishlist, setWishlist] = usePersistentState<string[]>(`${KEY}wishlist`, []);
+  const [wishlists, setWishlists] = usePersistentState<Record<string, string[]>>(`${KEY}wishlists`, {});
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [buyNowItem, setBuyNowItem] = useState<CartItem | null>(() => {
     try {
@@ -170,6 +170,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
 
   const customerKey = user?.role === 'customer' ? user.email.trim().toLowerCase() : null;
+  const wishlistKey = user ? `${user.role}:${user.email.trim().toLowerCase()}` : 'guest';
+  const wishlist = wishlists[wishlistKey] ?? [];
+  const setWishlist = useCallback<React.Dispatch<React.SetStateAction<string[]>>>(
+    (update) => {
+      setWishlists((current) => {
+        const currentWishlist = current[wishlistKey] ?? [];
+        const nextWishlist = typeof update === 'function' ? update(currentWishlist) : update;
+        return { ...current, [wishlistKey]: nextWishlist };
+      });
+    },
+    [wishlistKey, setWishlists]
+  );
   const activeCartKey = customerKey ?? 'guest';
   const cart = useMemo(() => carts[activeCartKey] ?? [], [activeCartKey, carts]);
 

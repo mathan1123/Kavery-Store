@@ -37,7 +37,6 @@ export function Home() {
   );
 
   const { categories, products, banners } = useStore();
-  const [activeCat, setActiveCat] = useState<string>('all');
   const [bannerIdx, setBannerIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
 
@@ -56,9 +55,7 @@ export function Home() {
   const featuredCategories = activeCategories.filter((c) => c.featured !== false);
   const displayCategories = featuredCategories.length ? featuredCategories : activeCategories;
 
-  const featuredProducts = products
-    .filter((p) => (activeCat === 'all' ? p.featured : p.category === activeCat))
-    .slice(0, 12);
+  const featuredProducts = products.filter((p) => p.featured).slice(0, 12);
 
   return (
     <div className="flex flex-col bg-canvas pb-12">
@@ -70,7 +67,7 @@ export function Home() {
       >
         {/* Mobile Hero */}
         <div className="md:hidden">
-          <div className="w-full overflow-hidden bg-[#E9F7E8]">
+          <div className="relative flex min-h-[420px] justify-center overflow-hidden bg-[#E9F7E8]">
             <AnimatePresence mode="wait">
               <motion.img
                 key={heroBanner?.image || 'mobile-hero'}
@@ -80,25 +77,38 @@ export function Home() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0.6 }}
                 transition={{ duration: 0.45, ease: EASE_SMOOTH }}
-                className="aspect-[16/9] w-full object-cover object-center"
+                className="absolute inset-0 h-full w-full object-cover object-[68%_center]"
               />
             </AnimatePresence>
-          </div>
-          <div className="container-page bg-surface py-5 sm:py-6">
-            <h1 className="font-serif text-2xl font-bold leading-tight text-[#0F3F16] min-[380px]:text-3xl">
-              Fresh Groceries,{' '}
-              <span className="italic text-[#2A8A21]">Grains &amp; Essentials!</span>
-            </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-muted">
-              {heroBanner?.subtitle ||
-                'Order cleaned millets, heritage rice varieties, spices, cattle feed, household cleaners and selected hardware directly from Kavery Stores.'}
-            </p>
-            <Link
-              to={heroBanner?.link || '/shop'}
-              className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#2A8A21] px-6 text-xs font-bold text-white shadow-sm hover:bg-[#15571E]"
-            >
-              {heroBanner?.ctaLabel || 'Browse All Categories'} <ArrowRightIcon className="h-4 w-4" />
-            </Link>
+            <div
+              className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/45 to-white/95"
+              aria-hidden
+            />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={heroBanner?.id || heroBanner?.image || 'mobile-hero-copy'}
+                initial={{ opacity: 0, x: -36 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 24 }}
+                transition={{ duration: 0.45, ease: EASE_SMOOTH }}
+                className="container-page relative z-10 pb-6 pt-12 text-left sm:pt-14"
+              >
+                <h1 className="font-serif text-2xl font-bold leading-tight text-[#0F3F16] min-[380px]:text-3xl">
+                  Fresh Groceries,{' '}
+                  <span className="italic text-[#2A8A21]">Grains &amp; Essentials!</span>
+                </h1>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                  {heroBanner?.subtitle ||
+                    'Order cleaned millets, heritage rice varieties, spices, cattle feed, household cleaners and selected hardware directly from Kavery Stores.'}
+                </p>
+                <Link
+                  to={heroBanner?.link || '/shop'}
+                  className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-[#2A8A21] px-6 text-xs font-bold text-white shadow-sm hover:bg-[#15571E]"
+                >
+                  {heroBanner?.ctaLabel || 'Browse All Categories'} <ArrowRightIcon className="h-4 w-4" />
+                </Link>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
 
@@ -295,30 +305,17 @@ export function Home() {
 
             <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-start">
               <div className="scrollbar-hide flex max-w-full gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-                <button
-                  type="button"
-                  onClick={() => setActiveCat('all')}
-                  className={`shrink-0 rounded-full border px-3.5 py-1 text-xs font-semibold transition-all ${
-                    activeCat === 'all'
-                      ? 'border-[#2A8A21] bg-[#2A8A21] text-white shadow-sm'
-                      : 'border-line bg-surface text-ink hover:border-[#2A8A21]/50'
-                  }`}
-                >
+                <span className="shrink-0 rounded-full border border-[#2A8A21] bg-[#2A8A21] px-3.5 py-1 text-xs font-semibold text-white shadow-sm">
                   Featured picks
-                </button>
+                </span>
                 {activeCategories.slice(0, 5).map((c) => (
-                  <button
+                  <Link
                     key={c.id}
-                    type="button"
-                    onClick={() => setActiveCat(c.slug)}
-                    className={`shrink-0 rounded-full border px-3.5 py-1 text-xs font-semibold transition-all ${
-                      activeCat === c.slug
-                        ? 'border-[#2A8A21] bg-[#2A8A21] text-white shadow-sm'
-                        : 'border-line bg-surface text-ink hover:border-[#2A8A21]/50'
-                    }`}
+                    to={`/shop?category=${encodeURIComponent(c.slug || c.id)}`}
+                    className="shrink-0 rounded-full border border-line bg-surface px-3.5 py-1 text-xs font-semibold text-ink transition-colors hover:border-[#2A8A21]/50"
                   >
                     {c.name}
-                  </button>
+                  </Link>
                 ))}
               </div>
               <Link to="/shop" className="ml-2 inline-flex items-center gap-1 text-xs font-bold text-[#2A8A21] hover:text-[#15571E]">
@@ -329,7 +326,7 @@ export function Home() {
 
           <AnimatePresence mode="wait">
             <motion.div
-              key={activeCat}
+              key="featured-products"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}

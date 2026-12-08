@@ -3,12 +3,14 @@ import {
   ArrowRightIcon,
   CheckCircle2Icon,
   ChevronRightIcon,
+  ClockIcon,
   ExternalLinkIcon,
   LayersIcon,
   MapPinIcon,
   MessageCircleIcon,
   PackageCheckIcon,
-  ShieldCheckIcon
+  ShieldCheckIcon,
+  TruckIcon
 } from 'lucide-react';
 import { useStore } from '../contexts/StoreContext';
 import { STORE_INFO } from '../data/catalog';
@@ -118,6 +120,68 @@ export function About() {
                 Customer account order history, delivery address form, Cash on Delivery, and Online Payment.
               </p>
             </div>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#2A8A21]">Customer Support</p>
+              <h2 className="mt-1 font-display text-xl font-extrabold text-ink sm:text-2xl">
+                Store Hours, Delivery &amp; Help
+              </h2>
+            </div>
+            <Link to="/contact" className="text-xs font-bold text-[#2A8A21] hover:underline">
+              Contact the store →
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-line bg-surface p-5 shadow-soft">
+              <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+                <ClockIcon className="h-4 w-4 text-[#2A8A21]" /> Store Hours
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                Opening hours are not listed yet. Please check with us on WhatsApp before visiting.
+              </p>
+            </div>
+            <div className="rounded-xl border border-line bg-surface p-5 shadow-soft">
+              <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+                <TruckIcon className="h-4 w-4 text-[#2A8A21]" /> Local Delivery
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                We fulfil orders in and around Vangal and Karur. Contact us to confirm delivery availability for your area.
+              </p>
+            </div>
+            <div className="rounded-xl border border-line bg-surface p-5 shadow-soft">
+              <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+                <MessageCircleIcon className="h-4 w-4 text-[#2A8A21]" /> Product &amp; Order Help
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-muted">
+                Ask us about product availability, pack sizes or an existing order. Include the product name or Order ID for quicker help.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-line bg-surface p-5 shadow-soft sm:p-6">
+            <h3 className="font-display text-lg font-bold text-ink">Quick Answers</h3>
+            <div className="mt-2 grid gap-x-6 divide-y divide-line md:grid-cols-2 md:divide-y-0">
+              <details className="border-b border-line py-3 md:border-b-0">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">How do I track an order?</summary>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  Sign in and check your account order history for the latest order status.
+                </p>
+              </details>
+              <details className="border-b border-line py-3 md:border-b-0">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">What if an item is damaged or incorrect?</summary>
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  Contact us within 24 hours via WhatsApp or visit the store with your Order ID.
+                </p>
+              </details>
+            </div>
+            <Link to="/shipping-returns" className="mt-2 inline-flex text-xs font-bold text-[#2A8A21] hover:underline">
+              See shipping &amp; returns details →
+            </Link>
           </div>
         </section>
 

@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronRightIcon,
+  ClockIcon,
   ExternalLinkIcon,
   MailIcon,
   MapPinIcon,
   MessageCircleIcon,
   NavigationIcon,
-  SendIcon
+  SendIcon,
+  TruckIcon
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { STORE_INFO } from '../data/catalog';
@@ -18,6 +20,8 @@ export function Contact() {
   useSeo('Contact Kavery Stores', `Contact Kavery Stores at ${STORE_INFO.address}, view our map location, or reach us on WhatsApp.`);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [orderId, setOrderId] = useState('');
   const [message, setMessage] = useState('');
 
   const whatsappUrl = `https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(
@@ -29,11 +33,13 @@ export function Contact() {
     toast.success('Thank you! Your enquiry has been noted. For quickest response, message us on WhatsApp.');
     setName('');
     setPhone('');
+    setEmail('');
+    setOrderId('');
     setMessage('');
   };
 
   const handleWhatsAppEnquiry = () => {
-    const text = `Hello ${STORE_INFO.name},\nName: ${name || '-'}\nPhone: ${phone || '-'}\nMessage: ${message || 'I would like to enquire about an order.'}`;
+    const text = `Hello ${STORE_INFO.name},\nName: ${name || '-'}\nPhone: ${phone || '-'}\nEmail: ${email || '-'}\nOrder ID: ${orderId || '-'}\nMessage: ${message || 'I would like to enquire about an order.'}`;
     window.open(`https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -94,8 +100,78 @@ export function Contact() {
           </div>
         </section>
 
+        <section className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-line bg-surface p-5 shadow-soft">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+                <ClockIcon className="h-4 w-4 text-[#2A8A21]" /> Store Hours
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Current opening hours are not listed yet. Please message us on WhatsApp to confirm before visiting.
+              </p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#2A8A21] hover:text-[#15571E]"
+              >
+                Check hours on WhatsApp <ExternalLinkIcon className="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            <div className="rounded-2xl border border-line bg-surface p-5 shadow-soft">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+                <TruckIcon className="h-4 w-4 text-[#2A8A21]" /> Local Delivery
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Orders are fulfilled locally in and around Vangal and Karur. Message us with your area to confirm delivery availability.
+              </p>
+              <Link to="/shipping-returns" className="mt-3 inline-flex text-xs font-bold text-[#2A8A21] hover:text-[#15571E]">
+                Read delivery &amp; return guidelines →
+              </Link>
+            </div>
+
+            <div className="rounded-2xl border border-[#D8EBD3] bg-[#E9F7E8] p-5">
+              <h2 className="font-display text-sm font-bold text-[#15571E]">What to include in your enquiry</h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                Share the product name, pack size and quantity. For an existing order or a delivery issue, include your Order ID so we can help faster.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-line bg-surface p-5 shadow-soft sm:p-6">
+            <h2 className="font-display text-lg font-bold text-ink">Frequently Asked Questions</h2>
+            <div className="mt-3 divide-y divide-line">
+              <details className="py-3">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">Which areas do you deliver to?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  We fulfil orders locally in and around Vangal and Karur. Contact us with your area to check availability.
+                </p>
+              </details>
+              <details className="py-3">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">How can I check my order status?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Sign in and open your account order history to see updates such as confirmed, packed, dispatched or delivered.
+                </p>
+              </details>
+              <details className="py-3">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">What if an item is damaged or incorrect?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Contact us within 24 hours via WhatsApp or visit the store with your Order ID so we can help resolve it.
+                </p>
+              </details>
+              <details className="py-3">
+                <summary className="cursor-pointer text-sm font-semibold text-ink">Can I ask about pack sizes or product availability?</summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Yes. Send us the product name and the pack size you need using the enquiry form or WhatsApp.
+                </p>
+              </details>
+            </div>
+          </div>
+        </section>
+
         {/* Contact Form + Interactive Map Location */}
-        <section className="grid items-start gap-6 lg:grid-cols-[1fr_1.15fr]">
+        <section className="space-y-6">
           <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-soft">
             <div className="border-b border-line pb-3">
               <h2 className="font-display text-lg font-bold text-ink">Send an Enquiry</h2>
@@ -124,6 +200,25 @@ export function Contact() {
                   onChange={(e) => setPhone(e.target.value)}
                   className="input"
                   placeholder="e.g. 9876543210"
+                />
+              </FormField>
+              <FormField label="Email address (optional)" id="cnt-email">
+                <input
+                  id="cnt-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="input"
+                  placeholder="you@example.com"
+                />
+              </FormField>
+              <FormField label="Order ID (optional)" id="cnt-order-id">
+                <input
+                  id="cnt-order-id"
+                  value={orderId}
+                  onChange={(e) => setOrderId(e.target.value)}
+                  className="input"
+                  placeholder="For an existing order"
                 />
               </FormField>
             </div>
@@ -157,8 +252,10 @@ export function Contact() {
             </div>
           </form>
 
-          {/* Store Map Location Card */}
-          <div className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+        </section>
+
+        {/* Store Map Location Card */}
+        <section className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-5">
               <div>
                 <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
@@ -182,14 +279,13 @@ export function Contact() {
                 src={STORE_INFO.mapEmbedUrl}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="h-[260px] w-full border-0 sm:h-[320px] lg:h-[360px]"
+                className="h-[360px] w-full border-0 sm:h-[440px] lg:h-[520px]"
               />
             </div>
 
             <div className="border-t border-line bg-[#E9F7E8]/60 px-5 py-3 text-xs text-muted">
               <span className="font-semibold text-ink">Address:</span> {STORE_INFO.address}
             </div>
-          </div>
         </section>
       </div>
     </div>
