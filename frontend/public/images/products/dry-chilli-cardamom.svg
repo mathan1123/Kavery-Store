@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#111827" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#111827" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kraft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6D2B5"/>
+      <stop offset="100%" stop-color="#C8A97E"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E7EB"/>
+    </linearGradient>
+    <linearGradient id="greenPack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#388E3C"/>
+      <stop offset="100%" stop-color="#1B5E20"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="200" cy="312" rx="115" ry="22" fill="url(#floorShadow)"/>
+  <path d="M112 224 C162 174 228 168 278 214 C236 236 168 242 112 224 Z" fill="#DC2626"/>
+     <path d="M276 212 L298 196" stroke="#15803D" stroke-width="6" stroke-linecap="round"/>
+     <path d="M128 264 C178 232 238 232 284 264 C244 282 178 282 128 264 Z" fill="#B91C1C"/>
+     <ellipse cx="164" cy="148" rx="18" ry="10" fill="#65A30D" transform="rotate(-18 164 148)"/>
+     <ellipse cx="212" cy="144" rx="18" ry="10" fill="#84CC16" transform="rotate(14 212 144)"/>
+</svg>

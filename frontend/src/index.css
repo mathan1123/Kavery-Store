@@ -1,0 +1,121 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+:root {
+  --brand: 46 139 34;
+  --brand-strong: 18 80 27;
+  --brand-soft: 235 247 230;
+  --brand-accent: 75 182 45;
+  --ink: 16 64 24;
+  --muted: 84 108 87;
+  --line: 220 232 215;
+  --canvas: 246 250 244;
+  --surface: 255 255 255;
+  --danger: 220 38 38;
+  --success: 46 139 34;
+  --radius: 16px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  min-height: 100%;
+  width: 100%;
+  max-width: 100%;
+}
+
+html, body {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+  min-width: 320px;
+}
+
+::selection {
+  background: rgb(var(--brand) / 0.16);
+  color: rgb(var(--brand-strong));
+}
+
+img, svg {
+  max-width: 100%;
+}
+
+main, section, article, aside, header, footer, nav, form,
+.container-page, [class*="grid"], [class*="flex"] {
+  min-width: 0;
+}
+
+@layer components {
+  .input {
+    @apply min-h-[2.75rem] w-full rounded-xl border border-line bg-surface px-3.5 text-base text-ink outline-none placeholder:text-muted/70 sm:text-sm;
+    transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  }
+  input.input, select.input {
+    @apply h-11;
+  }
+  textarea.input {
+    @apply min-h-[5.5rem] py-2.5 leading-relaxed;
+  }
+  .input:focus {
+    @apply border-brand ring-4 ring-brand/15;
+  }
+  .input[aria-invalid='true'] {
+    @apply border-danger ring-danger/10;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* Smooth e-commerce card sheen & gentle float */
+.card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.45) 50%, transparent 68%);
+  transform: translateX(-130%);
+  transition: transform 700ms var(--ease-out);
+}
+.group:hover .card-sheen::after {
+  transform: translateX(130%);
+}
+
+@keyframes soft-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.animate-soft-float {
+  animation: soft-float 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

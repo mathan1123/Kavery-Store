@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#111827" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#111827" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kraft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6D2B5"/>
+      <stop offset="100%" stop-color="#C8A97E"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E7EB"/>
+    </linearGradient>
+    <linearGradient id="greenPack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#388E3C"/>
+      <stop offset="100%" stop-color="#1B5E20"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="200" cy="312" rx="115" ry="22" fill="url(#floorShadow)"/>
+  
+  <path d="M122 140 C105 185 95 275 122 298 C148 314 252 314 278 298 C305 275 295 185 278 140 Z" fill="url(#kraft)" stroke="#A68255" stroke-width="4"/>
+  <path d="M132 140 C145 104 255 104 268 140 C248 164 152 164 132 140 Z" fill="#B89364"/>
+  <ellipse cx="200" cy="136" rx="58" ry="22" fill="#A3A380"/>
+  <circle cx="176" cy="132" r="6" fill="#D4D4AA"/>
+  <circle cx="196" cy="126" r="7" fill="#D4D4AA"/>
+  <circle cx="218" cy="133" r="6" fill="#D4D4AA"/>
+  <circle cx="204" cy="141" r="6" fill="#D4D4AA"/>
+  <rect x="148" y="196" width="104" height="58" rx="10" fill="#FFFFFF" fill-opacity="0.88"/>
+  <circle cx="200" cy="225" r="14" fill="#65A30D"/>
+
+</svg>

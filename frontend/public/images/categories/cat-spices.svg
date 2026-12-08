@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#111827" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#111827" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kraft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6D2B5"/>
+      <stop offset="100%" stop-color="#C8A97E"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E7EB"/>
+    </linearGradient>
+    <linearGradient id="greenPack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#388E3C"/>
+      <stop offset="100%" stop-color="#1B5E20"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="200" cy="312" rx="115" ry="22" fill="url(#floorShadow)"/>
+  
+  <path d="M90 195 C90 275 310 275 310 195 Z" fill="url(#bowl)"/>
+  <ellipse cx="200" cy="195" rx="110" ry="28" fill="#FDE68A" stroke="#B45309" stroke-width="4"/>
+  
+      <circle cx="155" cy="188" r="9" fill="#1F2937"/><circle cx="176" cy="182" r="8" fill="#374151"/>
+      <circle cx="200" cy="192" r="9" fill="#111827"/><circle cx="222" cy="184" r="8" fill="#15803D"/>
+      <circle cx="242" cy="190" r="9" fill="#B45309"/><circle cx="184" cy="198" r="8" fill="#DC2626"/>
+    
+  <path d="M125 235 C155 256 245 256 275 235" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="5" stroke-linecap="round"/>
+<path d="M140 278 C175 262 215 270 252 292 C210 298 168 294 140 278 Z" fill="#DC2626"/>
+       <path d="M250 292 L264 282" stroke="#15803D" stroke-width="4" stroke-linecap="round"/>
+</svg>

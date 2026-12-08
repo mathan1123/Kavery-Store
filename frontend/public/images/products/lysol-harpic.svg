@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#111827" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#111827" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kraft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6D2B5"/>
+      <stop offset="100%" stop-color="#C8A97E"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E7EB"/>
+    </linearGradient>
+    <linearGradient id="greenPack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#388E3C"/>
+      <stop offset="100%" stop-color="#1B5E20"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="200" cy="312" rx="115" ry="22" fill="url(#floorShadow)"/>
+  <rect x="136" y="130" width="66" height="162" rx="16" fill="#EAB308"/>
+     <rect x="154" y="96" width="30" height="34" rx="6" fill="#B45309"/>
+     <rect x="148" y="174" width="42" height="58" rx="8" fill="#FFFFFF"/>
+     <rect x="212" y="114" width="64" height="178" rx="16" fill="#1D4ED8"/>
+     <path d="M228 114 L236 82 L264 82 L260 114 Z" fill="#DC2626"/>
+     <rect x="224" y="164" width="40" height="60" rx="8" fill="#FFFFFF"/>
+</svg>
