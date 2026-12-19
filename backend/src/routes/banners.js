@@ -32,7 +32,10 @@ r.get('/admin', protect, adminOnly, async (_req, res) => {
 // POST /api/banners - admin create banner
 r.post('/', protect, adminOnly, async (req, res) => {
   try {
-    const { placement, theme, title, subtitle, badge, image, link, ctaLabel, order, active } = req.body;
+    const {
+      placement, theme, title, titleTa, subtitle, subtitleTa, badge, badgeTa,
+      image, link, ctaLabel, ctaLabelTa, order, active
+    } = req.body;
     if (!title?.trim()) return res.status(400).json({ message: 'Banner title is required' });
     const safePlacement = placement === 'spotlight' ? 'spotlight' : 'hero';
     const safeTheme = ALLOWED_THEMES.includes(theme) ? theme : 'green';
@@ -40,11 +43,15 @@ r.post('/', protect, adminOnly, async (req, res) => {
       placement: safePlacement,
       theme: safeTheme,
       title: title.trim(),
+      titleTa: titleTa?.trim() || '',
       subtitle: subtitle?.trim() || '',
+      subtitleTa: subtitleTa?.trim() || '',
       badge: badge?.trim() || '',
+      badgeTa: badgeTa?.trim() || '',
       image: image?.trim() || (safePlacement === 'spotlight' ? '/images/categories/cat-rice.svg' : '/images/hero-fresh-groceries.jpg'),
       link: link?.trim() || '/shop',
       ctaLabel: ctaLabel?.trim() || 'Shop Now',
+      ctaLabelTa: ctaLabelTa?.trim() || '',
       order: Number(order) || 0,
       active: active !== false
     });
@@ -60,16 +67,23 @@ r.put('/:id', protect, adminOnly, async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(404).json({ message: 'Banner not found' });
     }
-    const { placement, theme, title, subtitle, badge, image, link, ctaLabel, order, active } = req.body;
+    const {
+      placement, theme, title, titleTa, subtitle, subtitleTa, badge, badgeTa,
+      image, link, ctaLabel, ctaLabelTa, order, active
+    } = req.body;
     const update = {};
     if (placement !== undefined) update.placement = placement === 'spotlight' ? 'spotlight' : 'hero';
     if (theme !== undefined && ALLOWED_THEMES.includes(theme)) update.theme = theme;
     if (title !== undefined) update.title = title.trim();
+    if (titleTa !== undefined) update.titleTa = titleTa.trim();
     if (subtitle !== undefined) update.subtitle = subtitle.trim();
+    if (subtitleTa !== undefined) update.subtitleTa = subtitleTa.trim();
     if (badge !== undefined) update.badge = badge.trim();
+    if (badgeTa !== undefined) update.badgeTa = badgeTa.trim();
     if (image !== undefined) update.image = image.trim();
     if (link !== undefined) update.link = link.trim();
     if (ctaLabel !== undefined) update.ctaLabel = ctaLabel.trim();
+    if (ctaLabelTa !== undefined) update.ctaLabelTa = ctaLabelTa.trim();
     if (order !== undefined) update.order = Number(order) || 0;
     if (active !== undefined) update.active = Boolean(active);
 

@@ -56,11 +56,15 @@ export interface HomeBanner {
   placement?: BannerPlacement;
   theme?: SpotlightTheme;
   title: string;
+  titleTa?: string;
   subtitle: string;
+  subtitleTa?: string;
   badge: string;
+  badgeTa?: string;
   image: string;
   link: string;
   ctaLabel: string;
+  ctaLabelTa?: string;
   order: number;
   active: boolean;
 }

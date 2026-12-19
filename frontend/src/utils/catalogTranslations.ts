@@ -331,6 +331,12 @@ const bannerTranslations: Record<string, BannerTranslation> = {
     badge: 'அரிசி & சிறுதானியங்கள்',
     ctaLabel: 'அரிசி & பருப்பு வாங்குங்கள்'
   },
+  'home-hero-grains': {
+    title: 'புதிய தானியங்கள், சிறுதானியங்கள் & வாங்கல், கரூரின் அன்றாட மளிகைப் பொருட்கள்',
+    subtitle: 'சுத்தம் செய்யப்பட்ட சிறுதானியங்கள், பாரம்பரிய அரிசி வகைகள், மசாலா, கால்நடை தீவனம், வீட்டு சுத்தப்படுத்திகள் மற்றும் தேர்ந்தெடுக்கப்பட்ட ஹார்டுவேர் பொருட்களை காவேரி ஸ்டோர்ஸில் நேரடியாக ஆர்டர் செய்யுங்கள்.',
+    badge: 'காவேரி ஸ்டோர்ஸ் · வங்கல் செக்போஸ்ட்',
+    ctaLabel: 'அனைத்து வகைகளும்'
+  },
   'spotlight-1': {
     title: 'பாரம்பரிய அரிசி & பருப்பு',
     subtitle: 'சீரக சம்பா, கருப்பு கவுனி & உளுந்து',
@@ -354,6 +360,7 @@ const bannerTranslations: Record<string, BannerTranslation> = {
 const bannerTitleMap: Record<string, string> = {
   'fresh groceries, healthy life!': 'banner-1',
   'heritage rice & traditional millets': 'banner-2',
+  'fresh grains, millets & everyday groceries in vangal, karur': 'home-hero-grains',
   'heritage rice & pulses': 'spotlight-1',
   'spices, masalas & staples': 'spotlight-2',
   'animal feed & oil cakes': 'spotlight-3'
@@ -428,15 +435,12 @@ export function localizeBanner(banner: HomeBanner | undefined, locale: StoreLoca
     ? banner.id
     : bannerTitleMap[banner.title.toLowerCase().trim()] || banner.id;
   const translated = bannerTranslations[key];
-  if (!translated) {
-    return {
-      title: banner.title,
-      subtitle: banner.subtitle,
-      badge: banner.badge,
-      ctaLabel: banner.ctaLabel
-    };
-  }
-  return translated;
+  return {
+    title: banner.titleTa?.trim() || translated?.title || banner.title,
+    subtitle: banner.subtitleTa?.trim() || translated?.subtitle || banner.subtitle,
+    badge: banner.badgeTa?.trim() || translated?.badge || banner.badge,
+    ctaLabel: banner.ctaLabelTa?.trim() || translated?.ctaLabel || banner.ctaLabel
+  };
 }
 
 export function localizeVariantLabel(label: string, locale: StoreLocale): string {

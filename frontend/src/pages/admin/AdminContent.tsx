@@ -68,11 +68,15 @@ export function AdminContent() {
   );
   const [editingHero, setEditingHero] = useState<HomeBanner | null>(null);
   const [heroTitle, setHeroTitle] = useState('');
+  const [heroTitleTa, setHeroTitleTa] = useState('');
   const [heroSubtitle, setHeroSubtitle] = useState('');
+  const [heroSubtitleTa, setHeroSubtitleTa] = useState('');
   const [heroBadge, setHeroBadge] = useState('');
+  const [heroBadgeTa, setHeroBadgeTa] = useState('');
   const [heroImage, setHeroImage] = useState(DEFAULT_HERO_IMAGE);
   const [heroLink, setHeroLink] = useState('/shop');
   const [heroCta, setHeroCta] = useState('Shop Now');
+  const [heroCtaTa, setHeroCtaTa] = useState('');
   const [heroOrder, setHeroOrder] = useState(nextHeroOrder);
   const [heroActive, setHeroActive] = useState(true);
   const [savingHero, setSavingHero] = useState(false);
@@ -86,10 +90,13 @@ export function AdminContent() {
   );
   const [editingSpotlight, setEditingSpotlight] = useState<HomeBanner | null>(null);
   const [spotTitle, setSpotTitle] = useState('');
+  const [spotTitleTa, setSpotTitleTa] = useState('');
   const [spotSubtitle, setSpotSubtitle] = useState('');
+  const [spotSubtitleTa, setSpotSubtitleTa] = useState('');
   const [spotImage, setSpotImage] = useState(DEFAULT_SPOTLIGHT_IMAGE);
   const [spotLink, setSpotLink] = useState('/shop');
   const [spotCta, setSpotCta] = useState('Shop Now');
+  const [spotCtaTa, setSpotCtaTa] = useState('');
   const [spotTheme, setSpotTheme] = useState<SpotlightTheme>('green');
   const [spotOrder, setSpotOrder] = useState(nextSpotlightOrder);
   const [spotActive, setSpotActive] = useState(true);
@@ -120,11 +127,15 @@ export function AdminContent() {
   const resetHero = () => {
     setEditingHero(null);
     setHeroTitle('');
+    setHeroTitleTa('');
     setHeroSubtitle('');
+    setHeroSubtitleTa('');
     setHeroBadge('');
+    setHeroBadgeTa('');
     setHeroImage(DEFAULT_HERO_IMAGE);
     setHeroLink('/shop');
     setHeroCta('Shop Now');
+    setHeroCtaTa('');
     setHeroOrder(nextHeroOrder);
     setHeroActive(true);
   };
@@ -133,11 +144,15 @@ export function AdminContent() {
     setActiveTab('hero');
     setEditingHero(b);
     setHeroTitle(b.title);
+    setHeroTitleTa(b.titleTa || '');
     setHeroSubtitle(b.subtitle || '');
+    setHeroSubtitleTa(b.subtitleTa || '');
     setHeroBadge(b.badge || '');
+    setHeroBadgeTa(b.badgeTa || '');
     setHeroImage(b.image || DEFAULT_HERO_IMAGE);
     setHeroLink(b.link || '/shop');
     setHeroCta(b.ctaLabel || 'Shop Now');
+    setHeroCtaTa(b.ctaLabelTa || '');
     setHeroOrder(b.order || 1);
     setHeroActive(b.active !== false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -147,10 +162,13 @@ export function AdminContent() {
   const resetSpotlight = () => {
     setEditingSpotlight(null);
     setSpotTitle('');
+    setSpotTitleTa('');
     setSpotSubtitle('');
+    setSpotSubtitleTa('');
     setSpotImage(DEFAULT_SPOTLIGHT_IMAGE);
     setSpotLink('/shop');
     setSpotCta('Shop Now');
+    setSpotCtaTa('');
     setSpotTheme('green');
     setSpotOrder(nextSpotlightOrder);
     setSpotActive(true);
@@ -160,10 +178,13 @@ export function AdminContent() {
     setActiveTab('spotlight');
     setEditingSpotlight(b);
     setSpotTitle(b.title);
+    setSpotTitleTa(b.titleTa || '');
     setSpotSubtitle(b.subtitle || '');
+    setSpotSubtitleTa(b.subtitleTa || '');
     setSpotImage(b.image || DEFAULT_SPOTLIGHT_IMAGE);
     setSpotLink(b.link || '/shop');
     setSpotCta(b.ctaLabel || 'Shop Now');
+    setSpotCtaTa(b.ctaLabelTa || '');
     setSpotTheme(b.theme || 'green');
     setSpotOrder(b.order || 1);
     setSpotActive(b.active !== false);
@@ -205,11 +226,15 @@ export function AdminContent() {
         placement: 'hero' as const,
         theme: 'green' as const,
         title: heroTitle.trim(),
+        titleTa: heroTitleTa.trim(),
         subtitle: heroSubtitle.trim(),
+        subtitleTa: heroSubtitleTa.trim(),
         badge: heroBadge.trim(),
+        badgeTa: heroBadgeTa.trim(),
         image: heroImage.trim() || DEFAULT_HERO_IMAGE,
         link: heroLink.trim() || '/shop',
         ctaLabel: heroCta.trim() || 'Shop Now',
+        ctaLabelTa: heroCtaTa.trim(),
         order: Number(heroOrder) || 1,
         active: heroActive
       };
@@ -240,11 +265,14 @@ export function AdminContent() {
         placement: 'spotlight' as const,
         theme: spotTheme,
         title: spotTitle.trim(),
+        titleTa: spotTitleTa.trim(),
         subtitle: spotSubtitle.trim(),
+        subtitleTa: spotSubtitleTa.trim(),
         badge: '',
         image: spotImage.trim() || DEFAULT_SPOTLIGHT_IMAGE,
         link: spotLink.trim() || '/shop',
         ctaLabel: spotCta.trim() || 'Shop Now',
+        ctaLabelTa: spotCtaTa.trim(),
         order: Number(spotOrder) || 1,
         active: spotActive
       };
@@ -506,6 +534,17 @@ export function AdminContent() {
                   />
                 </FormField>
 
+                <FormField label={tx(locale, 'Tamil headline', 'தமிழ் தலைப்பு')} id="ban-title-ta">
+                  <input
+                    id="ban-title-ta"
+                    value={heroTitleTa}
+                    onChange={(e) => setHeroTitleTa(e.target.value)}
+                    className="input"
+                    lang="ta"
+                    placeholder="தமிழ் தலைப்பு"
+                  />
+                </FormField>
+
                 <FormField label={tx(locale, 'Subtitle', 'துணைத் தலைப்பு')} id="ban-sub">
                   <textarea
                     id="ban-sub"
@@ -514,6 +553,18 @@ export function AdminContent() {
                     onChange={(e) => setHeroSubtitle(e.target.value)}
                     className="input"
                     placeholder={tx(locale, 'Short description displayed below the headline', 'தலைப்புக்குக் கீழே காட்டப்படும் சுருக்கமான விளக்கம்')}
+                  />
+                </FormField>
+
+                <FormField label={tx(locale, 'Tamil subtitle', 'தமிழ் துணைத் தலைப்பு')} id="ban-sub-ta">
+                  <textarea
+                    id="ban-sub-ta"
+                    rows={2}
+                    value={heroSubtitleTa}
+                    onChange={(e) => setHeroSubtitleTa(e.target.value)}
+                    className="input"
+                    lang="ta"
+                    placeholder="தமிழ் துணைத் தலைப்பு"
                   />
                 </FormField>
 
@@ -534,6 +585,29 @@ export function AdminContent() {
                       onChange={(e) => setHeroCta(e.target.value)}
                       className="input"
                       placeholder={t('shopNow', locale)}
+                    />
+                  </FormField>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField label={tx(locale, 'Tamil badge text', 'தமிழ் பேட்ஜ் உரை')} id="ban-badge-ta">
+                    <input
+                      id="ban-badge-ta"
+                      value={heroBadgeTa}
+                      onChange={(e) => setHeroBadgeTa(e.target.value)}
+                      className="input"
+                      lang="ta"
+                      placeholder="தமிழ் பேட்ஜ் உரை"
+                    />
+                  </FormField>
+                  <FormField label={tx(locale, 'Tamil button label', 'தமிழ் பொத்தான் உரை')} id="ban-cta-ta">
+                    <input
+                      id="ban-cta-ta"
+                      value={heroCtaTa}
+                      onChange={(e) => setHeroCtaTa(e.target.value)}
+                      className="input"
+                      lang="ta"
+                      placeholder="தமிழ் பொத்தான் உரை"
                     />
                   </FormField>
                 </div>
@@ -867,6 +941,17 @@ export function AdminContent() {
                   />
                 </FormField>
 
+                <FormField label={tx(locale, 'Tamil card headline', 'தமிழ் அட்டை தலைப்பு')} id="spot-title-ta">
+                  <input
+                    id="spot-title-ta"
+                    value={spotTitleTa}
+                    onChange={(e) => setSpotTitleTa(e.target.value)}
+                    className="input"
+                    lang="ta"
+                    placeholder="தமிழ் அட்டை தலைப்பு"
+                  />
+                </FormField>
+
                 <FormField label={tx(locale, 'Card subtitle', 'சிறு விளக்கம்')} id="spot-sub">
                   <input
                     id="spot-sub"
@@ -874,6 +959,17 @@ export function AdminContent() {
                     onChange={(e) => setSpotSubtitle(e.target.value)}
                     className="input"
                     placeholder={tx(locale, 'e.g. Seeraga Samba, Karuppu Kavuni & Urad Dal', 'எ.கா. சீரக சம்பா, கருப்பு கவுனி & உளுந்து')}
+                  />
+                </FormField>
+
+                <FormField label={tx(locale, 'Tamil card subtitle', 'தமிழ் சிறு விளக்கம்')} id="spot-sub-ta">
+                  <input
+                    id="spot-sub-ta"
+                    value={spotSubtitleTa}
+                    onChange={(e) => setSpotSubtitleTa(e.target.value)}
+                    className="input"
+                    lang="ta"
+                    placeholder="தமிழ் சிறு விளக்கம்"
                   />
                 </FormField>
 
@@ -897,6 +993,17 @@ export function AdminContent() {
                     />
                   </FormField>
                 </div>
+
+                <FormField label={tx(locale, 'Tamil button label', 'தமிழ் பொத்தான் உரை')} id="spot-cta-ta">
+                  <input
+                    id="spot-cta-ta"
+                    value={spotCtaTa}
+                    onChange={(e) => setSpotCtaTa(e.target.value)}
+                    className="input"
+                    lang="ta"
+                    placeholder="தமிழ் பொத்தான் உரை"
+                  />
+                </FormField>
 
                 <FormField label={tx(locale, 'Quick destination', 'விரைவு இலக்கு')} id="spot-preset-link">
                   <select
