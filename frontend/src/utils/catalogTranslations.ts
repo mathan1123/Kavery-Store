@@ -318,6 +318,9 @@ const productNameMap: Record<string, string> = {
   'pipe reel': 'ks-pipe-reel'
 };
 
+const grainsHeroSubtitleTa =
+  'சுத்தம் செய்யப்பட்ட சிறுதானியங்கள், பாரம்பரிய அரிசி வகைகள், மசாலா, கால்நடை தீவனம், வீட்டு சுத்தப்படுத்திகள் மற்றும் தேர்ந்தெடுக்கப்பட்ட ஹார்டுவேர் பொருட்களை காவேரி ஸ்டோர்ஸில் நேரடியாக ஆர்டர் செய்யுங்கள்.';
+
 const bannerTranslations: Record<string, BannerTranslation> = {
   'banner-1': {
     title: 'புதிய மளிகைப் பொருட்கள், ஆரோக்கியமான வாழ்க்கை!',
@@ -333,9 +336,15 @@ const bannerTranslations: Record<string, BannerTranslation> = {
   },
   'home-hero-grains': {
     title: 'புதிய தானியங்கள், சிறுதானியங்கள் & வாங்கல், கரூரின் அன்றாட மளிகைப் பொருட்கள்',
-    subtitle: 'சுத்தம் செய்யப்பட்ட சிறுதானியங்கள், பாரம்பரிய அரிசி வகைகள், மசாலா, கால்நடை தீவனம், வீட்டு சுத்தப்படுத்திகள் மற்றும் தேர்ந்தெடுக்கப்பட்ட ஹார்டுவேர் பொருட்களை காவேரி ஸ்டோர்ஸில் நேரடியாக ஆர்டர் செய்யுங்கள்.',
+    subtitle: grainsHeroSubtitleTa,
     badge: 'காவேரி ஸ்டோர்ஸ் · வங்கல் செக்போஸ்ட்',
     ctaLabel: 'அனைத்து வகைகளும்'
+  },
+  'home-hero-fresh-grains': {
+    title: 'புதிய தானியங்கள்',
+    subtitle: grainsHeroSubtitleTa,
+    badge: 'காவேரி ஸ்டோர்ஸ் · வங்கல் செக்போஸ்ட்',
+    ctaLabel: 'இப்போது வாங்குங்கள்'
   },
   'spotlight-1': {
     title: 'பாரம்பரிய அரிசி & பருப்பு',
@@ -360,6 +369,7 @@ const bannerTranslations: Record<string, BannerTranslation> = {
 const bannerTitleMap: Record<string, string> = {
   'fresh groceries, healthy life!': 'banner-1',
   'heritage rice & traditional millets': 'banner-2',
+  'fresh grains': 'home-hero-fresh-grains',
   'fresh grains, millets & everyday groceries in vangal, karur': 'home-hero-grains',
   'heritage rice & pulses': 'spotlight-1',
   'spices, masalas & staples': 'spotlight-2',

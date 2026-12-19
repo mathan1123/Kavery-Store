@@ -32,11 +32,37 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [headerVisible, setHeaderVisible] = useState(true);
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
+  const headerRef = useRef<HTMLElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
   const shopRef = useRef<HTMLDivElement>(null);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollY.current;
+      const headerHeight = headerRef.current?.offsetHeight ?? 0;
+
+      if (currentY <= Math.max(headerHeight, 8)) {
+        setHeaderVisible(true);
+        lastScrollY.current = currentY;
+        return;
+      }
+
+      if (Math.abs(delta) < 3) return;
+      lastScrollY.current = currentY;
+      setHeaderVisible(delta < 0);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -85,7 +111,12 @@ export function Navbar() {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface shadow-sm">
+    <header
+      ref={headerRef}
+      className={`sticky top-0 z-40 border-b border-line bg-surface shadow-sm transition-transform duration-300 ease-out ${
+        headerVisible ? 'translate-y-0' : '-translate-y-full'
+      }`}
+    >
       {/* Top Dark Forest-Green Utility Strip */}
       <div className="bg-[#144D1B] text-white">
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-1.5 text-[11px]">
