@@ -5,11 +5,12 @@ import { apiRequest } from '../../lib/api';
 import { formatDate, formatPrice } from '../../utils/format';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useSeo } from '../../utils/seo';
+import { localizeCustomerStatus, tx } from '../../utils/localization';
 import type { Order } from '../../types/store';
 
 export function AdminCustomers() {
-  useSeo('Customers — Admin');
-  const { customers, updateCustomerStatus } = useStore();
+  const { customers, updateCustomerStatus, locale } = useStore();
+  useSeo(tx(locale, 'Customers — Admin', 'வாடிக்கையாளர்கள் — நிர்வாகம்'));
   const [selectedName, setSelectedName] = useState<string | null>(null);
   const [customerOrders, setCustomerOrders] = useState<Order[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
@@ -21,7 +22,7 @@ export function AdminCustomers() {
       const list = await apiRequest<Order[]>(`/customers/${id}/orders`);
       setCustomerOrders(list);
     } catch {
-      toast.error('Could not load customer purchase history');
+      toast.error(tx(locale, 'Could not load customer purchase history', 'வாடிக்கையாளர் கொள்முதல் வரலாற்றை ஏற்ற முடியவில்லை'));
       setCustomerOrders([]);
     } finally {
       setLoadingOrders(false);
@@ -31,21 +32,26 @@ export function AdminCustomers() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-xl font-extrabold text-slate-900 sm:text-2xl">Customer Management ({customers.length})</h1>
-        <p className="text-xs text-slate-500">dashboard / <span className="font-semibold text-emerald-700">customers</span></p>
+        <h1 className="font-display text-xl font-extrabold text-slate-900 sm:text-2xl">
+          {tx(locale, 'Customer Management', 'வாடிக்கையாளர் மேலாண்மை')} ({customers.length})
+        </h1>
+        <p className="text-xs text-slate-500">
+          {tx(locale, 'dashboard', 'முகப்பு')} /{' '}
+          <span className="font-semibold text-emerald-700">{tx(locale, 'customers', 'வாடிக்கையாளர்கள்')}</span>
+        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[540px] text-left text-sm">
               <thead className="border-b border-line bg-canvas text-xs uppercase text-muted">
                 <tr>
-                  <th className="px-4 py-3">Customer</th>
-                  <th className="px-4 py-3">Orders</th>
-                  <th className="px-4 py-3">Total spent</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-4 py-3">{tx(locale, 'Customer', 'வாடிக்கையாளர்')}</th>
+                  <th className="px-4 py-3">{tx(locale, 'Orders', 'ஆர்டர்கள்')}</th>
+                  <th className="px-4 py-3">{tx(locale, 'Total spent', 'மொத்த செலவு')}</th>
+                  <th className="px-4 py-3">{tx(locale, 'Status', 'நிலை')}</th>
+                  <th className="px-4 py-3 text-right">{tx(locale, 'Actions', 'செயல்கள்')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -65,7 +71,7 @@ export function AdminCustomers() {
                           c.status === 'blocked' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-900'
                         }`}
                       >
-                        {c.status || 'active'}
+                        {localizeCustomerStatus(c.status, locale)}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -75,7 +81,7 @@ export function AdminCustomers() {
                           onClick={() => viewHistory(c.id, c.name)}
                           className="rounded-full border border-line px-3 py-1 text-xs font-semibold hover:border-brand"
                         >
-                          History
+                          {tx(locale, 'History', 'வரலாறு')}
                         </button>
                         <button
                           type="button"
@@ -84,7 +90,7 @@ export function AdminCustomers() {
                           }
                           className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted hover:text-ink"
                         >
-                          {c.status === 'blocked' ? 'Activate' : 'Block'}
+                          {c.status === 'blocked' ? tx(locale, 'Activate', 'செயல்படுத்து') : tx(locale, 'Block', 'தடு')}
                         </button>
                       </div>
                     </td>
@@ -93,7 +99,7 @@ export function AdminCustomers() {
                 {customers.length === 0 && (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-sm text-muted">
-                      No registered customers found.
+                      {tx(locale, 'No registered customers found.', 'பதிவு செய்யப்பட்ட வாடிக்கையாளர்கள் எவரும் இல்லை.')}
                     </td>
                   </tr>
                 )}
@@ -104,14 +110,24 @@ export function AdminCustomers() {
 
         <section className="rounded-2xl border border-line bg-surface p-5 shadow-soft self-start">
           <h2 className="font-display text-base font-bold">
-            {selectedName ? `${selectedName} — Purchase history` : 'Select a customer'}
+            {selectedName
+              ? tx(locale, `${selectedName} — Purchase history`, `${selectedName} — கொள்முதல் வரலாறு`)
+              : tx(locale, 'Select a customer', 'வாடிக்கையாளரைத் தேர்ந்தெடுக்கவும்')}
           </h2>
           {!selectedName ? (
-            <p className="mt-2 text-xs text-muted">Click "History" on any customer to view their past orders.</p>
+            <p className="mt-2 text-xs text-muted">
+              {tx(
+                locale,
+                'Click "History" on any customer to view their past orders.',
+                'கடந்த ஆர்டர்களைப் பார்க்க எந்த வாடிக்கையாளருக்கும் "வரலாறு" என்பதைக் கிளிக் செய்யவும்.'
+              )}
+            </p>
           ) : loadingOrders ? (
-            <p className="mt-4 text-xs text-muted">Loading orders...</p>
+            <p className="mt-4 text-xs text-muted">{tx(locale, 'Loading orders...', 'ஆர்டர்கள் ஏற்றப்படுகின்றன...')}</p>
           ) : customerOrders.length === 0 ? (
-            <p className="mt-4 text-xs text-muted">This customer has not placed any orders yet.</p>
+            <p className="mt-4 text-xs text-muted">
+              {tx(locale, 'This customer has not placed any orders yet.', 'இந்த வாடிக்கையாளர் இன்னும் ஆர்டர்கள் எதுவும் செய்யவில்லை.')}
+            </p>
           ) : (
             <ul className="mt-4 divide-y divide-line text-sm">
               {customerOrders.map((o) => (
@@ -121,7 +137,7 @@ export function AdminCustomers() {
                     <StatusBadge status={o.status} />
                   </div>
                   <p className="mt-1 text-xs text-muted">
-                    {formatDate(o.createdAt)} · {o.items.length} item(s) · {formatPrice(o.total)}
+                    {formatDate(o.createdAt, locale)} · {o.items.length} {tx(locale, 'item(s)', 'பொருட்கள்')} · {formatPrice(o.total)}
                   </p>
                 </li>
               ))}

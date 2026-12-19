@@ -8,9 +8,11 @@ import { formatPrice } from '../utils/format';
 import { getDefaultVariant, getSellableVariants } from '../utils/products';
 import { EASE_SMOOTH } from './MotionPrimitives';
 import type { Product } from '../types/store';
+import { localizeProductName, localizeVariantLabel, t, tx } from '../utils/localization';
 
 export function ProductCard({ product }: { product: Product }) {
-  const { addToCart, queueCartItem, user, isWishlisted, toggleWishlist } = useStore();
+  const { addToCart, queueCartItem, user, isWishlisted, toggleWishlist, locale } = useStore();
+  const displayName = localizeProductName(product.id, product.name, locale);
   const navigate = useNavigate();
   const saved = isWishlisted(product.id);
 
@@ -27,7 +29,13 @@ export function ProductCard({ product }: { product: Product }) {
     if (!inStock) return;
     if (!user || user.role !== 'customer') {
       if (queueCartItem(product.id, activeVariant.label, qty)) {
-        toast.info('Please sign in with a customer account to add items to your cart');
+        toast.info(
+          tx(
+            locale,
+            'Please sign in with a customer account to add items to your cart',
+            'உங்கள் வண்டியில் பொருட்களைச் சேர்க்க வாடிக்கையாளர் கணக்கில் உள்நுழையவும்'
+          )
+        );
         navigate('/login?redirect=/cart');
       }
       return;
@@ -42,27 +50,31 @@ export function ProductCard({ product }: { product: Product }) {
       transition={{ duration: 0.24, ease: EASE_SMOOTH }}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface p-2.5 shadow-soft transition-shadow duration-300 hover:border-[#2A8A21]/40 hover:shadow-lift sm:rounded-2xl sm:p-3"
     >
-      <div className="card-sheen relative aspect-square overflow-hidden rounded-xl bg-[#F6F8F5] p-2 sm:p-3">
+      <div className="card-sheen relative aspect-square overflow-hidden rounded-xl bg-[#F6F8F5]">
         <Link to={`/product/${product.id}`} className="block h-full w-full">
           <img
             src={product.image}
-            alt={product.name}
+            alt={displayName}
             loading="lazy"
-            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         </Link>
         <span
-          className={`pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-bold text-white shadow-sm ${
+          className={`pointer-events-none absolute left-2 top-2 inline-flex max-w-[calc(100%-3rem)] items-center gap-1 truncate rounded px-2 py-0.5 text-[10px] font-bold text-white shadow-sm ${
             inStock ? 'bg-[#2A8A21]' : 'bg-rose-600'
           }`}
         >
-          {inStock ? 'In Stock' : 'Out of Stock'}
+          {inStock ? t('inStock', locale) : t('outOfStock', locale)}
         </span>
         <motion.button
           type="button"
           whileTap={{ scale: 0.85 }}
           onClick={() => toggleWishlist(product.id, product.name)}
-          aria-label={saved ? `Remove ${product.name} from favorites` : `Save ${product.name} to favorites`}
+          aria-label={
+            saved
+              ? tx(locale, `Remove ${displayName} from favorites`, `${displayName} விருப்பங்களிலிருந்து நீக்கு`)
+              : tx(locale, `Save ${displayName} to favorites`, `${displayName} விருப்பங்களில் சேமி`)
+          }
           aria-pressed={saved}
           className={`absolute right-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors sm:h-8 sm:w-8 ${
             saved
@@ -79,12 +91,12 @@ export function ProductCard({ product }: { product: Product }) {
           to={`/product/${product.id}`}
           className="line-clamp-2 min-h-[2.25rem] font-display text-[13px] font-bold leading-snug text-ink transition-colors hover:text-[#2A8A21] sm:min-h-[2.4rem] sm:text-sm"
         >
-          {product.name}
+          {displayName}
         </Link>
-        <p className="mt-0.5 text-[11px] text-muted">({activeVariant.label})</p>
+        <p className="mt-0.5 text-[11px] text-muted">({localizeVariantLabel(activeVariant.label, locale)})</p>
 
         {sellableVariants.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Pack size">
+          <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label={t('packSize', locale)}>
             {sellableVariants.map((v) => {
               const selected = v.label === activeVariant.label;
               const disabled = v.stock <= 0;
@@ -104,7 +116,7 @@ export function ProductCard({ product }: { product: Product }) {
                         : 'border-line bg-surface text-ink hover:border-[#2A8A21]/50'
                   }`}
                 >
-                  {v.label}
+                  {localizeVariantLabel(v.label, locale)}
                 </button>
               );
             })}
@@ -122,7 +134,7 @@ export function ProductCard({ product }: { product: Product }) {
                 type="button"
                 disabled={!inStock || qty <= 1}
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
-                aria-label="Decrease quantity"
+                aria-label={t('decreaseQuantity', locale)}
                 className="flex h-full w-5 items-center justify-center text-ink hover:text-[#2A8A21] disabled:opacity-35 sm:w-6"
               >
                 <MinusIcon className="h-3 w-3" />
@@ -132,7 +144,7 @@ export function ProductCard({ product }: { product: Product }) {
                 type="button"
                 disabled={!inStock || qty >= activeVariant.stock}
                 onClick={() => setQty((q) => Math.min(activeVariant.stock, q + 1))}
-                aria-label="Increase quantity"
+                aria-label={t('increaseQuantity', locale)}
                 className="flex h-full w-5 items-center justify-center text-ink hover:text-[#2A8A21] disabled:opacity-35 sm:w-6"
               >
                 <PlusIcon className="h-3 w-3" />
@@ -147,7 +159,7 @@ export function ProductCard({ product }: { product: Product }) {
               className="inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-[#2A8A21] px-2 text-[11px] font-bold text-white transition-colors hover:bg-[#15571E] disabled:cursor-not-allowed disabled:bg-line disabled:text-muted sm:px-2.5 sm:text-xs"
             >
               <ShoppingCartIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              <span>{inStock ? 'Add' : 'Out'}</span>
+              <span>{inStock ? t('add', locale) : t('outOfStock', locale)}</span>
             </motion.button>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { useStore } from '../contexts/StoreContext';
+import { localizeOrderStatus } from '../utils/localization';
 import type { OrderStatus } from '../types/store';
 
 const statusStyles: Record<OrderStatus, string> = {
@@ -19,6 +21,7 @@ const dotStyles: Record<OrderStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
+  const { locale } = useStore();
   return (
     <span
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -26,7 +29,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
       }`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dotStyles[status] || 'bg-slate-500'}`} aria-hidden />
-      {status}
+      {localizeOrderStatus(status, locale)}
     </span>
   );
 }

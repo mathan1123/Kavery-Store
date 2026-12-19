@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { toast } from 'sonner';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { AUTH_EXPIRED_EVENT, apiRequest, getAuthToken, resolveProductImage, setAuthToken } from '../lib/api';
-import { defaultBanners, defaultCategories, defaultProducts } from '../data/catalog';
+import { defaultBanners, defaultCategories, defaultProducts, defaultSpotlightBanners } from '../data/catalog';
 import type {
   CartItem,
   CartLine,
@@ -19,6 +19,7 @@ import type {
   Role,
   User
 } from '../types/store';
+import { localizeProductName, localizeVariantLabel, tx, type StoreLocale } from '../utils/localization';
 
 type AuthResult = { ok: true } | { ok: false; error: string };
 type ApiProduct = Product & { _id?: string; updatedAt?: string };
@@ -52,6 +53,8 @@ function normalizeBanner(b: ApiBanner): HomeBanner {
   return {
     ...b,
     id: b.id || b._id || '',
+    placement: b.placement === 'spotlight' ? 'spotlight' : 'hero',
+    theme: b.theme || 'green',
     image: resolveProductImage(b.image)
   };
 }
@@ -66,6 +69,8 @@ function normalizeOrder(o: ApiOrder): Order {
 }
 
 interface StoreContextValue {
+  locale: StoreLocale;
+  setLocale: (locale: StoreLocale) => void;
   products: Product[];
   adminProducts: Product[];
   productsLoading: boolean;
@@ -139,6 +144,21 @@ const PENDING_CART_KEY = `${KEY}pending-cart`;
 const BUY_NOW_KEY = `${KEY}buy-now`;
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<StoreLocale>(() => {
+    const saved = localStorage.getItem('kavery.locale');
+    return saved === 'ta' ? 'ta' : 'en';
+  });
+  const localeRef = useRef(locale);
+  useEffect(() => {
+    localeRef.current = locale;
+    document.documentElement.lang = locale === 'ta' ? 'ta' : 'en';
+  }, [locale]);
+  const setLocale = useCallback((next: StoreLocale) => {
+    localStorage.setItem('kavery.locale', next);
+    localeRef.current = next;
+    document.documentElement.lang = next === 'ta' ? 'ta' : 'en';
+    setLocaleState(next);
+  }, []);
   const [products, setProducts] = useState<Product[]>(defaultProducts);
   const [adminProducts, setAdminProducts] = useState<Product[]>(defaultProducts);
   const [productsLoading, setProductsLoading] = useState(true);
@@ -146,8 +166,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [categories, setCategories] = useState<Category[]>(defaultCategories);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
 
-  const [banners, setBanners] = useState<HomeBanner[]>(defaultBanners);
-  const [adminBanners, setAdminBanners] = useState<HomeBanner[]>(defaultBanners);
+  const [banners, setBanners] = useState<HomeBanner[]>([...defaultBanners, ...defaultSpotlightBanners]);
+  const [adminBanners, setAdminBanners] = useState<HomeBanner[]>([...defaultBanners, ...defaultSpotlightBanners]);
 
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [customersLoading, setCustomersLoading] = useState(false);
@@ -528,7 +548,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const variant = product?.variants.find((v) => v.label === variantLabel && v.price > 0);
       if (!product || !variant) return false;
       if (variant.stock <= 0) {
-        toast.error(`${product.name} (${variantLabel}) is currently out of stock`);
+        const loc = localeRef.current;
+        const pName = localizeProductName(product.id, product.name, loc);
+        const vLabel = localizeVariantLabel(variantLabel, loc);
+        toast.error(
+          tx(loc, `${pName} (${vLabel}) is currently out of stock`, `${pName} (${vLabel}) தற்போது இருப்பில் இல்லை`)
+        );
         return false;
       }
 
@@ -538,7 +563,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       );
       const nextQty = Math.min(variant.stock, (existing?.qty ?? 0) + qty);
       if (existing && nextQty === existing.qty) {
-        toast.info(`Maximum available stock (${variant.stock}) is already in your cart`);
+        const loc = localeRef.current;
+        toast.info(
+          tx(
+            loc,
+            `Maximum available stock (${variant.stock}) is already in your cart`,
+            `கிடைக்கும் அதிகபட்ச இருப்பு (${variant.stock}) ஏற்கனவே உங்கள் வண்டியில் உள்ளது`
+          )
+        );
         return false;
       }
 
@@ -563,7 +595,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setCartDrawerOpen(true);
       }
       if (!options.silent) {
-        toast.success(`Added ${product.name} (${variantLabel}) to cart`);
+        const loc = localeRef.current;
+        const pName = localizeProductName(product.id, product.name, loc);
+        const vLabel = localizeVariantLabel(variantLabel, loc);
+        toast.success(tx(loc, `Added ${pName} (${vLabel}) to cart`, `${pName} (${vLabel}) வண்டியில் சேர்க்கப்பட்டது`));
       }
       return true;
     },
@@ -574,7 +609,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const product = productsRef.current.find((p) => p.id === productId);
     const variant = product?.variants.find((v) => v.label === variantLabel && v.price > 0);
     if (!product || !variant || variant.stock <= 0) {
-      toast.error(`${product?.name || 'Item'} (${variantLabel}) is currently out of stock`);
+      const loc = localeRef.current;
+      const pName = product ? localizeProductName(product.id, product.name, loc) : tx(loc, 'Item', 'பொருள்');
+      const vLabel = localizeVariantLabel(variantLabel, loc);
+      toast.error(tx(loc, `${pName} (${vLabel}) is currently out of stock`, `${pName} (${vLabel}) தற்போது இருப்பில் இல்லை`));
       return false;
     }
     try {
@@ -621,7 +659,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const product = productsRef.current.find((p) => p.id === productId);
     const variant = product?.variants.find((v) => v.label === variantLabel && v.price > 0);
     if (!product || !variant || variant.stock <= 0) {
-      toast.error('Selected pack size is currently out of stock');
+      toast.error(
+        tx(localeRef.current, 'Selected pack size is currently out of stock', 'தேர்ந்தெடுக்கப்பட்ட பேக் அளவு தற்போது இருப்பில் இல்லை')
+      );
       return false;
     }
     const item: CartItem = {
@@ -786,7 +826,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify(details)
       });
       setUser(res.user);
-      toast.success('Account details updated');
+      toast.success(tx(localeRef.current, 'Account details updated', 'கணக்கு விவரங்கள் புதுப்பிக்கப்பட்டன'));
     },
     []
   );
@@ -805,12 +845,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const toggleWishlist = useCallback(
     (productId: string, productName?: string) => {
       setWishlist((current) => {
+        const loc = localeRef.current;
+        const p = productsRef.current.find((item) => item.id === productId);
+        const displayName = p
+          ? localizeProductName(p.id, p.name, loc)
+          : productName
+            ? localizeProductName(productId, productName, loc)
+            : undefined;
         const exists = current.includes(productId);
         if (exists) {
-          toast.success(productName ? `Removed ${productName} from favorites` : 'Removed from favorites');
+          toast.success(
+            displayName
+              ? tx(loc, `Removed ${displayName} from favorites`, `${displayName} விருப்பங்களிலிருந்து நீக்கப்பட்டது`)
+              : tx(loc, 'Removed from favorites', 'விருப்பங்களிலிருந்து நீக்கப்பட்டது')
+          );
           return current.filter((id) => id !== productId);
         }
-        toast.success(productName ? `Saved ${productName} to favorites` : 'Saved to favorites');
+        toast.success(
+          displayName
+            ? tx(loc, `Saved ${displayName} to favorites`, `${displayName} விருப்பங்களில் சேமிக்கப்பட்டது`)
+            : tx(loc, 'Saved to favorites', 'விருப்பங்களில் சேமிக்கப்பட்டது')
+        );
         return [...current, productId];
       });
     },
@@ -818,6 +873,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value: StoreContextValue = {
+    locale,
+    setLocale,
     products,
     adminProducts,
     productsLoading,

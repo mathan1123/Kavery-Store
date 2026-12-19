@@ -3,6 +3,7 @@ export const AUTH_EXPIRED_EVENT = 'kavery:auth-expired';
 
 const LEGACY_IMAGE_UPGRADES: Record<string, string> = {
   '/images/kavery-hero.jpg': '/images/hero-fresh-groceries.jpg',
+  '/images/hero-heritage-rice.jpg': '/hero/hero-wide-grocery.jpg',
   '/images/categories/cat-grains.svg': '/images/categories/cat-grains.jpg',
   '/images/categories/cat-dryfruits.svg': '/images/categories/cat-dryfruits.jpg',
   '/images/categories/cat-feed.svg': '/images/categories/cat-feed.jpg'

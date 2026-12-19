@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useStore } from '../contexts/StoreContext';
+import { tx } from '../utils/localization';
 import { Button } from './Button';
 
 interface ConfirmDialogProps {
@@ -12,6 +14,7 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({ open, title, body, confirmLabel, onConfirm, onClose }: ConfirmDialogProps) {
+  const { locale } = useStore();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -47,7 +50,7 @@ export function ConfirmDialog({ open, title, body, confirmLabel, onConfirm, onCl
             <p className="mt-2 text-sm text-muted">{body}</p>
             <div className="mt-6 flex justify-end gap-2">
               <Button variant="secondary" size="sm" onClick={onClose} autoFocus>
-                Cancel
+                {tx(locale, 'Cancel', 'ரத்து செய்')}
               </Button>
               <Button variant="danger" size="sm" onClick={onConfirm}>
                 {confirmLabel}

@@ -107,6 +107,8 @@ export const defaultCategories: Category[] = [
 export const defaultBanners: HomeBanner[] = [
   {
     id: 'banner-1',
+    placement: 'hero',
+    theme: 'green',
     title: 'Fresh Groceries, Healthy Life!',
     subtitle: 'Order clean millets, heritage rice varieties, spices, cattle feed, household cleaners and more from Kavery Stores.',
     badge: 'Kavery Stores · Vangal Checkpost',
@@ -118,6 +120,8 @@ export const defaultBanners: HomeBanner[] = [
   },
   {
     id: 'banner-2',
+    placement: 'hero',
+    theme: 'forest',
     title: 'Heritage Rice & Traditional Millets',
     subtitle: 'Seeraga Samba, Karuppu Kavuni, Mappillai Samba, Kambu & Kelvaragu packed in 500 g, 1 kg, 2 kg and 5 kg packs.',
     badge: 'Rice & Millets',
@@ -125,6 +129,48 @@ export const defaultBanners: HomeBanner[] = [
     link: '/shop?category=rice-pulses-poha',
     ctaLabel: 'Shop Rice & Pulses',
     order: 2,
+    active: true
+  }
+];
+
+export const defaultSpotlightBanners: HomeBanner[] = [
+  {
+    id: 'spotlight-1',
+    placement: 'spotlight',
+    theme: 'green',
+    title: 'Heritage Rice & Pulses',
+    subtitle: 'Seeraga Samba, Karuppu Kavuni & Urad Dal',
+    badge: '',
+    image: '/images/categories/cat-rice.svg',
+    link: '/shop?category=rice-pulses-poha',
+    ctaLabel: 'Shop Now',
+    order: 1,
+    active: true
+  },
+  {
+    id: 'spotlight-2',
+    placement: 'spotlight',
+    theme: 'amber',
+    title: 'Spices, Masalas & Staples',
+    subtitle: 'Whole pepper, cardamom, chilli & jaggery',
+    badge: '',
+    image: '/images/categories/cat-spices.svg',
+    link: '/shop?category=spices-masalas-condiments',
+    ctaLabel: 'Shop Now',
+    order: 2,
+    active: true
+  },
+  {
+    id: 'spotlight-3',
+    placement: 'spotlight',
+    theme: 'forest',
+    title: 'Animal Feed & Oil Cakes',
+    subtitle: 'Groundnut, sesame, coconut cake & bran',
+    badge: '',
+    image: '/images/categories/cat-feed.svg',
+    link: '/shop?category=animal-feed-oil-cakes-bran',
+    ctaLabel: 'Shop Now',
+    order: 3,
     active: true
   }
 ];

@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { CartDrawer } from './CartDrawer';
 import { WhatsAppButton } from './WhatsAppButton';
 import { PageTransition } from './PageTransition';
+import { RouteLoading } from './RouteLoading';
 
 export function StoreLayout() {
   const { pathname } = useLocation();
@@ -18,7 +19,9 @@ export function StoreLayout() {
       <Navbar />
       <main className="flex-1">
         <PageTransition>
-          <Outlet />
+          <Suspense fallback={<RouteLoading />}>
+            <Outlet />
+          </Suspense>
         </PageTransition>
       </main>
       <Footer />

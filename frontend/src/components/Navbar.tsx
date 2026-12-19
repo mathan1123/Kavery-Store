@@ -20,11 +20,11 @@ import {
   XIcon
 } from 'lucide-react';
 import { useStore } from '../contexts/StoreContext';
-import { STORE_INFO } from '../data/catalog';
+import { localizeCategoryName, localizeStoreAddress, t, tx } from '../utils/localization';
 import { Logo } from './Logo';
 
 export function Navbar() {
-  const { cartCount, openCartDrawer, closeCartDrawer, user, logout, categories, wishlist, products } = useStore();
+  const { cartCount, openCartDrawer, closeCartDrawer, user, logout, categories, wishlist, products, locale, setLocale } = useStore();
   const activeCategories = categories.filter((c) => c.active !== false);
   const favoritesCount = products.length
     ? wishlist.filter((id) => products.some((p) => p.id === id)).length
@@ -91,10 +91,10 @@ export function Navbar() {
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-1.5 text-[11px]">
           <span className="inline-flex min-w-0 items-center gap-1.5 text-white/95">
             <MapPinIcon className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden />
-            <span className="truncate">{STORE_INFO.address}</span>
+            <span className="truncate">{localizeStoreAddress(locale)}</span>
           </span>
           <div className="hidden items-center text-white/90 sm:flex">
-            <span>Cash on Delivery &amp; Online Payment</span>
+            <span>{tx(locale, 'Cash on Delivery & Online Payment', 'டெலிவரியில் பணம் & ஆன்லைன் கட்டணம்')}</span>
           </div>
         </div>
       </div>
@@ -105,7 +105,7 @@ export function Navbar() {
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex xl:gap-2">
           <NavLink to="/" end className={navPill}>
-            Home
+            {t('home', locale)}
           </NavLink>
 
           <div className="relative" ref={shopRef}>
@@ -118,7 +118,7 @@ export function Navbar() {
                   : 'text-ink/80 hover:bg-[#E9F7E8] hover:text-[#15571E]'
               }`}
             >
-              Shop <ChevronDownIcon className="h-3.5 w-3.5" />
+              {t('shop', locale)} <ChevronDownIcon className="h-3.5 w-3.5" />
             </button>
             <AnimatePresence>
               {shopOpen && (
@@ -133,7 +133,7 @@ export function Navbar() {
                     to="/shop"
                     className="block rounded-xl px-3 py-2 text-xs font-bold text-[#15571E] hover:bg-[#E9F7E8]"
                   >
-                    All Store Products
+                    {t('allProducts', locale)}
                   </Link>
                   <div className="my-1 h-px bg-line" />
                   {activeCategories.map((c) => (
@@ -142,7 +142,7 @@ export function Navbar() {
                         to={`/shop?category=${c.slug}`}
                         className="block rounded-xl px-3 py-2 text-xs font-medium text-ink hover:bg-[#E9F7E8] hover:text-[#15571E]"
                       >
-                        {c.name}
+                        {localizeCategoryName(c.slug || c.id || c.name, locale)}
                       </Link>
                     ))}
                 </motion.div>
@@ -151,26 +151,35 @@ export function Navbar() {
           </div>
 
           <NavLink to="/about" className={navPill}>
-            About
+            {t('about', locale)}
           </NavLink>
           <NavLink to="/contact" className={navPill}>
-            Contact
+            {t('contact', locale)}
           </NavLink>
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <button
+            type="button"
+            onClick={() => setLocale(locale === 'en' ? 'ta' : 'en')}
+            className="flex h-9 items-center rounded-full border border-line bg-canvas px-2.5 text-[11px] font-extrabold text-ink transition-colors hover:border-[#2A8A21] hover:text-[#2A8A21] sm:h-10"
+            aria-label={locale === 'en' ? 'Switch to Tamil' : 'Switch to English'}
+            title={locale === 'en' ? 'தமிழ்' : 'English'}
+          >
+            {locale === 'en' ? 'தமிழ்' : 'English'}
+          </button>
           <form onSubmit={submit} role="search" className="relative hidden w-48 md:block lg:w-44 xl:w-64">
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search groceries..."
-              aria-label="Search products"
+              placeholder={t('searchPlaceholder', locale)}
+              aria-label={t('search', locale)}
               className="h-10 w-full rounded-full border border-line bg-canvas pl-4 pr-10 text-xs text-ink outline-none transition-all placeholder:text-muted focus:border-[#2A8A21] focus:bg-surface focus:ring-4 focus:ring-[#2A8A21]/10"
             />
             <button
               type="submit"
-              aria-label="Search"
+              aria-label={t('search', locale)}
               className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-[#2A8A21]"
             >
               <SearchIcon className="h-4 w-4" />
@@ -186,7 +195,7 @@ export function Navbar() {
                 aria-expanded={userOpen}
                 aria-haspopup="menu"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-[#E9F7E8] font-display text-xs font-bold text-[#15571E] transition-colors hover:bg-[#2A8A21] hover:text-white sm:h-10 sm:w-10"
-                aria-label="Account menu"
+                aria-label={tx(locale, 'Account menu', 'கணக்கு மெனு')}
               >
                 {user.name.charAt(0).toUpperCase()}
               </motion.button>
@@ -194,7 +203,7 @@ export function Navbar() {
               <Link
                 to="/login"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-[#2A8A21] hover:text-[#2A8A21] sm:h-10 sm:w-10"
-                aria-label="Sign in"
+                aria-label={t('signIn', locale)}
               >
                 <UserIcon className="h-4 w-4" />
               </Link>
@@ -217,11 +226,11 @@ export function Navbar() {
                   <div className="my-1 h-px bg-line" />
                   {user.role === 'admin' ? (
                     <Link to="/admin" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink hover:bg-[#E9F7E8]">
-                      <ShieldCheckIcon className="h-4 w-4 text-muted" /> Admin dashboard
+                      <ShieldCheckIcon className="h-4 w-4 text-muted" /> {t('adminDashboard', locale)}
                     </Link>
                   ) : (
                     <Link to="/account" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink hover:bg-[#E9F7E8]">
-                      <PackageIcon className="h-4 w-4 text-muted" /> My account &amp; orders
+                      <PackageIcon className="h-4 w-4 text-muted" /> {tx(locale, 'My account & orders', 'என் கணக்கு & ஆர்டர்கள்')}
                     </Link>
                   )}
                   <button
@@ -233,7 +242,7 @@ export function Navbar() {
                     }}
                     className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink hover:bg-canvas"
                   >
-                    <LogOutIcon className="h-4 w-4 text-muted" /> Sign out
+                    <LogOutIcon className="h-4 w-4 text-muted" /> {t('signOut', locale)}
                   </button>
                 </motion.div>
               )}
@@ -243,8 +252,8 @@ export function Navbar() {
           <Link
             to="/favorites"
             className="relative flex h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-rose-300 hover:text-rose-500 sm:h-10 sm:w-10"
-            aria-label={`Saved favorites, ${favoritesCount} items`}
-            title="Saved Favorites"
+            aria-label={tx(locale, `Saved favorites, ${favoritesCount} items`, `சேமித்த விருப்பங்கள், ${favoritesCount} பொருட்கள்`)}
+            title={t('savedFavorites', locale)}
           >
             <HeartIcon className={`h-4 w-4 ${favoritesCount > 0 ? 'fill-rose-500 text-rose-500' : ''}`} />
             {favoritesCount > 0 && (
@@ -264,7 +273,7 @@ export function Navbar() {
             type="button"
             onClick={openCartDrawer}
             className="relative flex h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-[#2A8A21] hover:text-[#2A8A21] sm:h-10 sm:w-10"
-            aria-label={`Open cart, ${cartCount} items`}
+            aria-label={tx(locale, `Open cart, ${cartCount} items`, `வண்டியைத் திற, ${cartCount} பொருட்கள்`)}
           >
             <ShoppingCartIcon className="h-4 w-4" />
             <motion.span
@@ -282,7 +291,7 @@ export function Navbar() {
             type="button"
             className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-canvas text-ink lg:hidden sm:h-10 sm:w-10"
             onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
+            aria-label={tx(locale, 'Open menu', 'மெனுவைத் திற')}
           >
             <MenuIcon className="h-5 w-5" />
           </button>
@@ -297,8 +306,8 @@ export function Navbar() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search groceries, grains, spices…"
-            aria-label="Search products"
+            placeholder={t('searchPlaceholder', locale)}
+            aria-label={t('search', locale)}
             className="h-10 w-full rounded-full border border-line bg-canvas pl-10 pr-4 text-base text-ink outline-none focus:border-[#2A8A21] sm:text-sm"
           />
         </form>
@@ -325,11 +334,16 @@ export function Navbar() {
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 role="dialog"
                 aria-modal="true"
-                aria-label="Menu"
+                aria-label={tx(locale, 'Menu', 'மெனு')}
               >
                 <div className="flex items-center justify-between">
                   <Logo />
-                  <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu" className="rounded-full p-2 hover:bg-canvas">
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label={tx(locale, 'Close menu', 'மெனுவை மூடு')}
+                    className="rounded-full p-2 hover:bg-canvas"
+                  >
                     <XIcon className="h-5 w-5" />
                   </button>
                 </div>
@@ -337,21 +351,21 @@ export function Navbar() {
                   <NavLink to="/" end className={drawerItem}>
                     <span className="flex items-center gap-3">
                       <HomeIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
-                      <span>Home</span>
+                      <span>{t('home', locale)}</span>
                     </span>
                   </NavLink>
 
                   <NavLink to="/shop" className={drawerItem}>
                     <span className="flex items-center gap-3">
                       <StoreIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
-                      <span>All products</span>
+                      <span>{t('allProducts', locale)}</span>
                     </span>
                   </NavLink>
 
                   <NavLink to="/favorites" className={drawerItem}>
                     <span className="flex items-center gap-3">
                       <HeartIcon className="h-4 w-4 shrink-0 text-rose-500" />
-                      <span>Saved favorites</span>
+                      <span>{t('savedFavorites', locale)}</span>
                     </span>
                     <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-600">
                       {favoritesCount}
@@ -361,7 +375,7 @@ export function Navbar() {
                   <NavLink to="/cart" className={drawerItem}>
                     <span className="flex items-center gap-3">
                       <ShoppingCartIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
-                      <span>Your cart</span>
+                      <span>{t('yourCart', locale)}</span>
                     </span>
                     <span className="rounded-full bg-[#E9F7E8] px-2 py-0.5 text-xs font-bold text-[#15571E]">
                       {cartCount}
@@ -373,14 +387,14 @@ export function Navbar() {
                   <NavLink to="/about" className={drawerItem}>
                     <span className="flex items-center gap-3">
                       <InfoIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
-                      <span>About</span>
+                      <span>{t('about', locale)}</span>
                     </span>
                   </NavLink>
 
                   <NavLink to="/contact" className={drawerItem}>
                     <span className="flex items-center gap-3">
                       <PhoneIcon className="h-4 w-4 shrink-0 text-[#2A8A21]" />
-                      <span>Contact</span>
+                      <span>{t('contact', locale)}</span>
                     </span>
                   </NavLink>
                 </nav>
@@ -395,7 +409,7 @@ export function Navbar() {
                       ) : (
                         <PackageIcon className="h-4 w-4 shrink-0" />
                       )}
-                      <span>{user.role === 'admin' ? 'Admin dashboard' : 'My account & orders'}</span>
+                      <span>{user.role === 'admin' ? t('adminDashboard', locale) : tx(locale, 'My account & orders', 'என் கணக்கு & ஆர்டர்கள்')}</span>
                     </Link>
                   ) : (
                     <Link
@@ -403,7 +417,7 @@ export function Navbar() {
                       className="flex items-center gap-2.5 rounded-xl bg-[#2A8A21] px-3.5 py-2.5 font-semibold text-white hover:bg-[#15571E]"
                     >
                       <UserIcon className="h-4 w-4 shrink-0" />
-                      <span>Customer sign in / register</span>
+                      <span>{t('customerSignIn', locale)}</span>
                     </Link>
                   )}
                 </div>

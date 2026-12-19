@@ -37,9 +37,24 @@ export interface Category {
   productCount?: number;
 }
 
+export type BannerPlacement = 'hero' | 'spotlight';
+export type SpotlightTheme =
+  | 'green'
+  | 'amber'
+  | 'forest'
+  | 'emerald'
+  | 'teal'
+  | 'orange'
+  | 'crimson'
+  | 'indigo'
+  | 'purple'
+  | 'slate';
+
 export interface HomeBanner {
   id: string;
   _id?: string;
+  placement?: BannerPlacement;
+  theme?: SpotlightTheme;
   title: string;
   subtitle: string;
   badge: string;

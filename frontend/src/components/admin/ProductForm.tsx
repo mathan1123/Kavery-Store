@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useStore } from '../../contexts/StoreContext';
 import { uploadProductImage, resolveProductImage } from '../../lib/api';
 import { FormField } from '../FormField';
+import { localizeCategoryName, localizeVariantLabel, tx } from '../../utils/localization';
 import type { PackVariant, Product, ProductInput } from '../../types/store';
 
 const SUGGESTED_PACKS = ['50 g', '100 g', '250 g', '500 g', '1 kg', '2 kg', '5 kg', '1 Pack', '1 Piece', '500 ml', '1 L', '1 Roll'];
@@ -19,7 +20,7 @@ export function ProductForm({
   onCancel: () => void;
   saving: boolean;
 }) {
-  const { categories } = useStore();
+  const { categories, locale } = useStore();
 
   const [name, setName] = useState(initial?.name || '');
   const [category, setCategory] = useState(initial?.category || categories[0]?.slug || 'grains-millets-seeds');
@@ -45,9 +46,9 @@ export function ProductForm({
     try {
       const res = await uploadProductImage(file);
       setImage(res.image);
-      toast.success('Product image uploaded');
+      toast.success(tx(locale, 'Product image uploaded', 'பொருள் படம் பதிவேற்றப்பட்டது'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Image upload failed');
+      toast.error(error instanceof Error ? error.message : tx(locale, 'Image upload failed', 'படம் பதிவேற்றம் தோல்வி'));
     } finally {
       setUploading(false);
     }
@@ -72,11 +73,17 @@ export function ProductForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.error('Product name is required');
+      toast.error(tx(locale, 'Product name is required', 'பொருளின் பெயர் தேவை'));
       return;
     }
     if (!hasPositivePrice && published) {
-      toast.info('Items with ₹0.00 price cannot be published — saving as unpublished.');
+      toast.info(
+        tx(
+          locale,
+          'Items with ₹0.00 price cannot be published — saving as unpublished.',
+          '₹0.00 விலை கொண்ட பொருட்களை வெளியிட முடியாது — வெளியிடப்படாததாக சேமிக்கப்படுகிறது.'
+        )
+      );
     }
     await onSave({
       name: name.trim(),
@@ -97,11 +104,11 @@ export function ProductForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6 rounded-2xl border border-line bg-surface p-6 shadow-soft">
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label="Product name" id="prod-name">
+        <FormField label={tx(locale, 'Product name', 'பொருளின் பெயர்')} id="prod-name">
           <input id="prod-name" required value={name} onChange={(e) => setName(e.target.value)} className="input" />
         </FormField>
 
-        <FormField label="Category" id="prod-cat">
+        <FormField label={tx(locale, 'Category', 'வகை')} id="prod-cat">
           <select
             id="prod-cat"
             value={category}
@@ -110,47 +117,52 @@ export function ProductForm({
           >
             {categories.map((c) => (
               <option key={c.slug} value={c.slug}>
-                {c.name}
+                {localizeCategoryName(c.slug || c.id || c.name, locale, c.name)}
               </option>
             ))}
           </select>
         </FormField>
 
         <div className="sm:col-span-2">
-          <FormField label="Description" id="prod-desc">
+          <FormField label={tx(locale, 'Description', 'விளக்கம்')} id="prod-desc">
             <textarea
               id="prod-desc"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="input h-auto py-2.5"
-              placeholder="Short customer-friendly description..."
+              placeholder={tx(locale, 'Short customer-friendly description...', 'வாடிக்கையாளர்களுக்குப் புரியும் சுருக்கமான விளக்கம்...')}
             />
           </FormField>
         </div>
 
-        <FormField label="Quality / Unit note (optional)" id="prod-note">
+        <FormField label={tx(locale, 'Quality / Unit note (optional)', 'தரம் / அளவு குறிப்பு (விருப்பம்)')} id="prod-note">
           <input
             id="prod-note"
             value={unitNote}
             onChange={(e) => setUnitNote(e.target.value)}
             className="input"
-            placeholder="e.g. Cleaned whole grain"
+            placeholder={tx(locale, 'e.g. Cleaned whole grain', 'எ.கா. சுத்தம் செய்யப்பட்ட முழு தானியம்')}
           />
         </FormField>
 
-        <FormField label="Image URL or upload" id="prod-img">
-          <div className="flex gap-2">
+        <FormField label={tx(locale, 'Image URL or upload', 'பட இணைப்பு அல்லது பதிவேற்றம்')} id="prod-img">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               id="prod-img"
               value={image}
               onChange={(e) => setImage(e.target.value)}
-              className="input flex-1"
+              className="input min-w-0 flex-1"
             />
-            <label className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold text-ink hover:border-brand">
+            <label className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold text-ink hover:border-brand">
               <UploadIcon className="h-4 w-4" />
-              {uploading ? '...' : 'Upload'}
-              <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+              {uploading ? '...' : tx(locale, 'Upload', 'பதிவேற்று')}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="hidden"
+                onChange={handleImageUpload}
+              />
             </label>
           </div>
         </FormField>
@@ -158,8 +170,8 @@ export function ProductForm({
 
       {image && (
         <div className="flex items-center gap-4 rounded-xl border border-line bg-canvas p-3">
-          <img src={resolveProductImage(image)} alt="" className="h-16 w-16 rounded-lg bg-surface object-contain p-1" />
-          <p className="text-xs text-muted">Preview of product image shown in catalogue</p>
+          <img src={resolveProductImage(image)} alt="" className="h-16 w-16 rounded-lg bg-surface object-cover" />
+          <p className="text-xs text-muted">{tx(locale, 'Preview of product image shown in catalogue', 'பட்டியலில் காட்டப்படும் பொருள் படத்தின் முன்னோட்டம்')}</p>
         </div>
       )}
 
@@ -167,9 +179,15 @@ export function ProductForm({
       <div className="border-t border-line pt-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-base font-bold">Pack / unit variations, selling prices & stock</h2>
+            <h2 className="font-display text-base font-bold">
+              {tx(locale, 'Pack / unit variations, selling prices & stock', 'பேக் / அளவு வகைகள், விற்பனை விலைகள் & இருப்பு')}
+            </h2>
             <p className="text-xs text-muted">
-              Assign pack sizes (e.g., 50 g, 100 g, 250 g, 500 g, 1 kg, 2 kg, 5 kg) only where applicable.
+              {tx(
+                locale,
+                'Assign pack sizes (e.g., 50 g, 100 g, 250 g, 500 g, 1 kg, 2 kg, 5 kg) only where applicable.',
+                'பொருந்தும் இடங்களில் மட்டும் பேக் அளவுகளை (50 கி, 100 கி, 250 கி, 500 கி, 1 கிலோ, 2 கிலோ, 5 கிலோ) சேர்க்கவும்.'
+              )}
             </p>
           </div>
           <button
@@ -177,7 +195,7 @@ export function ProductForm({
             onClick={() => addVariant('1 kg')}
             className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-3.5 py-1.5 text-xs font-semibold text-brand-strong hover:bg-brand/15"
           >
-            <PlusIcon className="h-3.5 w-3.5" /> Add pack size
+            <PlusIcon className="h-3.5 w-3.5" /> {tx(locale, 'Add pack size', 'பேக் அளவு சேர்')}
           </button>
         </div>
 
@@ -193,7 +211,7 @@ export function ProductForm({
               }}
               className="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-muted hover:border-brand hover:text-brand"
             >
-              + {label}
+              + {localizeVariantLabel(label, locale)}
             </button>
           ))}
         </div>
@@ -202,17 +220,17 @@ export function ProductForm({
           {variants.map((v, idx) => (
             <div key={idx} className="grid grid-cols-1 gap-2 rounded-xl border border-line bg-canvas p-3 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-center">
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-muted">Pack / unit label</label>
+                <label className="mb-1 block text-[11px] font-semibold text-muted">{tx(locale, 'Pack / unit label', 'பேக் / அளவு பெயர்')}</label>
                 <input
                   required
                   value={v.label}
                   onChange={(e) => updateVariant(idx, { label: e.target.value })}
                   className="input h-9 text-sm"
-                  placeholder="e.g. 500 g"
+                  placeholder={tx(locale, 'e.g. 500 g', 'எ.கா. 500 g')}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-muted">Selling price (₹)</label>
+                <label className="mb-1 block text-[11px] font-semibold text-muted">{tx(locale, 'Selling price (₹)', 'விற்பனை விலை (₹)')}</label>
                 <input
                   type="number"
                   min={0}
@@ -224,7 +242,7 @@ export function ProductForm({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-semibold text-muted">Stock qty</label>
+                <label className="mb-1 block text-[11px] font-semibold text-muted">{tx(locale, 'Stock qty', 'இருப்பு எண்ணிக்கை')}</label>
                 <input
                   type="number"
                   min={0}
@@ -238,10 +256,11 @@ export function ProductForm({
                 type="button"
                 onClick={() => removeVariant(idx)}
                 disabled={variants.length <= 1}
-                aria-label="Remove pack size"
-                className="flex h-9 w-9 items-center justify-center self-end rounded-lg text-muted hover:bg-rose-50 hover:text-danger disabled:opacity-30"
+                aria-label={tx(locale, 'Remove pack size', 'பேக் அளவை நீக்கு')}
+                className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-line text-xs font-semibold text-muted hover:bg-rose-50 hover:text-danger disabled:opacity-30 sm:w-9 sm:self-end sm:border-0"
               >
                 <Trash2Icon className="h-4 w-4" />
+                <span className="sm:hidden">{tx(locale, 'Remove', 'நீக்கு')}</span>
               </button>
             </div>
           ))}
@@ -249,8 +268,8 @@ export function ProductForm({
       </div>
 
       {/* Availability & Featured flags */}
-      <div className="flex flex-wrap gap-6 border-t border-line pt-5 text-sm">
-        <label className="inline-flex cursor-pointer items-center gap-2 font-medium">
+      <div className="flex flex-col gap-3 border-t border-line pt-5 text-sm sm:flex-row sm:flex-wrap sm:gap-6">
+        <label className="inline-flex cursor-pointer flex-wrap items-center gap-2 font-medium">
           <input
             type="checkbox"
             checked={published && hasPositivePrice}
@@ -258,10 +277,16 @@ export function ProductForm({
             onChange={(e) => setPublished(e.target.checked)}
             className="h-4 w-4 rounded border-line text-brand focus:ring-brand"
           />
-          Published for sale on storefront
-          {!hasPositivePrice && <span className="text-xs text-amber-700">(₹0.00 items stay unpublished)</span>}
+          {tx(locale, 'Published for sale on storefront', 'கடையில் விற்பனைக்கு வெளியிடப்பட்டது')}
+          {!hasPositivePrice && (
+            <span className="text-xs text-amber-700">
+              ({tx(locale, '₹0.00 items stay unpublished', '₹0.00 பொருட்கள் வெளியிடப்படாது')})
+            </span>
+          )}
           {hasPositivePrice && totalStock === 0 && (
-            <span className="text-xs text-muted">(0 stock will display as Out of stock)</span>
+            <span className="text-xs text-muted">
+              ({tx(locale, '0 stock will display as Out of stock', '0 இருப்பு "இருப்பில் இல்லை" எனக் காட்டப்படும்')})
+            </span>
           )}
         </label>
 
@@ -272,7 +297,7 @@ export function ProductForm({
             onChange={(e) => setFeatured(e.target.checked)}
             className="h-4 w-4 rounded border-line text-brand focus:ring-brand"
           />
-          Feature on homepage
+          {tx(locale, 'Feature on homepage', 'முகப்பு பக்கத்தில் சிறப்பித்து காட்டு')}
         </label>
       </div>
 
@@ -282,14 +307,18 @@ export function ProductForm({
           disabled={saving}
           className="rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-strong disabled:opacity-60"
         >
-          {saving ? 'Saving...' : initial ? 'Save product changes' : 'Create product'}
+          {saving
+            ? tx(locale, 'Saving...', 'சேமிக்கப்படுகிறது...')
+            : initial
+              ? tx(locale, 'Save product changes', 'மாற்றங்களைச் சேமி')
+              : tx(locale, 'Create product', 'பொருளை உருவாக்கு')}
         </button>
         <button
           type="button"
           onClick={onCancel}
           className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
         >
-          Cancel
+          {tx(locale, 'Cancel', 'ரத்து செய்')}
         </button>
       </div>
     </form>

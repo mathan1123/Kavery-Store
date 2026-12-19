@@ -23,9 +23,9 @@ export default {
         success: token('success'),
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['Manrope', 'Inter', 'ui-sans-serif', 'sans-serif'],
-        serif: ['Playfair Display', 'Georgia', 'serif'],
+        sans: ['Inter', 'Noto Sans Tamil', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['Manrope', 'Inter', 'Noto Sans Tamil', 'ui-sans-serif', 'sans-serif'],
+        serif: ['Playfair Display', 'Noto Sans Tamil', 'Georgia', 'serif'],
       },
       borderRadius: {
         card: 'var(--radius)',

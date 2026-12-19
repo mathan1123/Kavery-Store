@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
+import { useStore } from '../contexts/StoreContext';
+import { localizeStoreName, tx } from '../utils/localization';
 
 export function Logo({ to = '/', light = false }: { to?: string; light?: boolean }) {
+  const { locale } = useStore();
   return (
     <Link to={to} className="group inline-flex min-w-0 shrink items-center gap-2 sm:gap-2.5">
       {/* Custom green shopping cart with fresh leaf icon matching the Kavery Stores brand mark */}
@@ -37,14 +40,14 @@ export function Logo({ to = '/', light = false }: { to?: string; light?: boolean
             light ? 'text-white' : 'text-brand-strong'
           }`}
         >
-          Kavery Stores
+          {localizeStoreName(locale)}
         </span>
         <span
           className={`mt-0.5 text-[8px] font-bold uppercase tracking-[0.08em] sm:text-[9.5px] sm:tracking-[0.14em] ${
             light ? 'text-[#8EEB74]' : 'text-brand'
           }`}
         >
-          Grocery, Grains &amp; More
+          {tx(locale, 'Grocery, Grains & More', 'மளிகை, தானியங்கள் & பிற')}
         </span>
       </span>
     </Link>

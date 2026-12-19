@@ -6,7 +6,7 @@ import Category from './models/Category.js';
 import Product from './models/Product.js';
 import HomeBanner from './models/HomeBanner.js';
 import { connectDB } from './config/db.js';
-import { defaultBanners, defaultCategories, defaultProducts } from '../../frontend/src/data/catalog.ts';
+import { defaultBanners, defaultCategories, defaultProducts, defaultSpotlightBanners } from '../../frontend/src/data/catalog.ts';
 import { removeLegacyOrderIndex } from './utils/removeLegacyOrderIndex.js';
 
 await connectDB();
@@ -170,13 +170,32 @@ try {
     );
   }
 
-  // Homepage banners
-  if ((await HomeBanner.countDocuments()) === 0) {
+  // Homepage hero banners
+  if ((await HomeBanner.countDocuments({ placement: { $ne: 'spotlight' } })) === 0) {
     for (const banner of defaultBanners) {
       await HomeBanner.create({
+        placement: 'hero',
         title: banner.title,
         subtitle: banner.subtitle,
         badge: banner.badge,
+        image: banner.image,
+        link: banner.link,
+        ctaLabel: banner.ctaLabel,
+        order: banner.order,
+        active: banner.active
+      });
+    }
+  }
+
+  // Homepage category spotlight banners
+  if ((await HomeBanner.countDocuments({ placement: 'spotlight' })) === 0) {
+    for (const banner of defaultSpotlightBanners) {
+      await HomeBanner.create({
+        placement: 'spotlight',
+        theme: banner.theme || 'green',
+        title: banner.title,
+        subtitle: banner.subtitle,
+        badge: banner.badge || '',
         image: banner.image,
         link: banner.link,
         ctaLabel: banner.ctaLabel,

@@ -5,10 +5,12 @@ import { protect, adminOnly } from '../middleware/auth.js';
 
 const r = Router();
 
-// GET /api/banners - public active banners
+const ALLOWED_THEMES = ['green', 'amber', 'forest', 'emerald', 'teal', 'orange', 'crimson', 'indigo', 'purple', 'slate'];
+
+// GET /api/banners - public banners (active filtering handled on storefront so hidden state is distinguished from unseeded defaults)
 r.get('/', async (_req, res) => {
   try {
-    const banners = await HomeBanner.find({ active: true }).sort({ order: 1, createdAt: 1 });
+    const banners = await HomeBanner.find().sort({ order: 1, createdAt: 1 });
     res.json(banners);
   } catch (error) {
     console.error('Banners fetch error:', error);
@@ -30,15 +32,19 @@ r.get('/admin', protect, adminOnly, async (_req, res) => {
 // POST /api/banners - admin create banner
 r.post('/', protect, adminOnly, async (req, res) => {
   try {
-    const { title, subtitle, badge, image, link, ctaLabel, order, active } = req.body;
+    const { placement, theme, title, subtitle, badge, image, link, ctaLabel, order, active } = req.body;
     if (!title?.trim()) return res.status(400).json({ message: 'Banner title is required' });
+    const safePlacement = placement === 'spotlight' ? 'spotlight' : 'hero';
+    const safeTheme = ALLOWED_THEMES.includes(theme) ? theme : 'green';
     const banner = await HomeBanner.create({
+      placement: safePlacement,
+      theme: safeTheme,
       title: title.trim(),
       subtitle: subtitle?.trim() || '',
       badge: badge?.trim() || '',
-      image: image?.trim() || '/images/kavery-hero.jpg',
+      image: image?.trim() || (safePlacement === 'spotlight' ? '/images/categories/cat-rice.svg' : '/images/hero-fresh-groceries.jpg'),
       link: link?.trim() || '/shop',
-      ctaLabel: ctaLabel?.trim() || 'Browse catalogue',
+      ctaLabel: ctaLabel?.trim() || 'Shop Now',
       order: Number(order) || 0,
       active: active !== false
     });
@@ -54,8 +60,10 @@ r.put('/:id', protect, adminOnly, async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(404).json({ message: 'Banner not found' });
     }
-    const { title, subtitle, badge, image, link, ctaLabel, order, active } = req.body;
+    const { placement, theme, title, subtitle, badge, image, link, ctaLabel, order, active } = req.body;
     const update = {};
+    if (placement !== undefined) update.placement = placement === 'spotlight' ? 'spotlight' : 'hero';
+    if (theme !== undefined && ALLOWED_THEMES.includes(theme)) update.theme = theme;
     if (title !== undefined) update.title = title.trim();
     if (subtitle !== undefined) update.subtitle = subtitle.trim();
     if (badge !== undefined) update.badge = badge.trim();
