@@ -34,16 +34,20 @@ export function Logo({ to = '/', light = false }: { to?: string; light?: boolean
           <circle cx="26" cy="29.5" r="2.2" fill={light ? '#FFFFFF' : '#12501B'} />
         </svg>
       </span>
-      <span className="flex flex-col leading-none">
+      <span className={`flex min-w-0 flex-col ${locale === 'ta' ? 'leading-tight' : 'leading-none'}`}>
         <span
-          className={`truncate font-display text-[15px] font-extrabold uppercase tracking-tight sm:text-xl ${
+          className={`truncate font-display text-[15px] font-extrabold uppercase sm:text-xl ${
+            locale === 'ta' ? 'tracking-normal' : 'tracking-tight'
+          } ${
             light ? 'text-white' : 'text-brand-strong'
           }`}
         >
           {localizeStoreName(locale)}
         </span>
         <span
-          className={`mt-0.5 text-[8px] font-bold uppercase tracking-[0.08em] sm:text-[9.5px] sm:tracking-[0.14em] ${
+          className={`mt-0.5 text-[8px] font-bold uppercase sm:text-[9.5px] ${
+            locale === 'ta' ? 'tracking-normal' : 'tracking-[0.08em] sm:tracking-[0.14em]'
+          } ${
             light ? 'text-[#8EEB74]' : 'text-brand'
           }`}
         >

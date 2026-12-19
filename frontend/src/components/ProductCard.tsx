@@ -10,7 +10,7 @@ import { EASE_SMOOTH } from './MotionPrimitives';
 import type { Product } from '../types/store';
 import { localizeProductName, localizeVariantLabel, t, tx } from '../utils/localization';
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, compact = false }: { product: Product; compact?: boolean }) {
   const { addToCart, queueCartItem, user, isWishlisted, toggleWishlist, locale } = useStore();
   const displayName = localizeProductName(product.id, product.name, locale);
   const navigate = useNavigate();
@@ -24,6 +24,8 @@ export function ProductCard({ product }: { product: Product }) {
   const activeVariant =
     sellableVariants.find((v) => v.label === selectedLabel) || sellableVariants[0] || defaultVariant;
   const inStock = activeVariant.stock > 0 && activeVariant.price > 0;
+  const stockLabel = inStock ? t('inStock', locale) : t('outOfStock', locale);
+  const compactStockLabel = inStock ? tx(locale, 'In stock', 'இருப்பு') : tx(locale, 'Out of stock', 'இல்லை');
 
   const handleAdd = () => {
     if (!inStock) return;
@@ -50,7 +52,11 @@ export function ProductCard({ product }: { product: Product }) {
       transition={{ duration: 0.24, ease: EASE_SMOOTH }}
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface p-2.5 shadow-soft transition-shadow duration-300 hover:border-[#2A8A21]/40 hover:shadow-lift sm:rounded-2xl sm:p-3"
     >
-      <div className="card-sheen relative aspect-square overflow-hidden rounded-xl bg-[#F6F8F5]">
+      <div
+        className={`card-sheen relative overflow-hidden rounded-xl bg-[#F6F8F5] ${
+          compact ? 'aspect-[4/3] sm:aspect-square' : 'aspect-square'
+        }`}
+      >
         <Link to={`/product/${product.id}`} className="block h-full w-full">
           <img
             src={product.image}
@@ -60,11 +66,17 @@ export function ProductCard({ product }: { product: Product }) {
           />
         </Link>
         <span
-          className={`pointer-events-none absolute left-2 top-2 inline-flex max-w-[calc(100%-3rem)] items-center gap-1 truncate rounded px-2 py-0.5 text-[10px] font-bold text-white shadow-sm ${
+          title={stockLabel}
+          className={`pointer-events-none absolute left-2 top-2 inline-flex min-w-0 max-w-[calc(100%-3rem)] items-center gap-1 rounded py-0.5 font-bold text-white shadow-sm ${
+            compact ? 'px-1.5 text-[9px] sm:px-2 sm:text-[10px]' : 'px-2 text-[10px]'
+          } ${
             inStock ? 'bg-[#2A8A21]' : 'bg-rose-600'
           }`}
         >
-          {inStock ? t('inStock', locale) : t('outOfStock', locale)}
+          <span className="min-w-0 truncate">
+            {compact ? <span className="sm:hidden">{compactStockLabel}</span> : null}
+            <span className={compact ? 'hidden sm:inline' : undefined}>{stockLabel}</span>
+          </span>
         </span>
         <motion.button
           type="button"
@@ -156,10 +168,13 @@ export function ProductCard({ product }: { product: Product }) {
               disabled={!inStock}
               whileTap={inStock ? { scale: 0.94 } : undefined}
               onClick={handleAdd}
-              className="inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-[#2A8A21] px-2 text-[11px] font-bold text-white transition-colors hover:bg-[#15571E] disabled:cursor-not-allowed disabled:bg-line disabled:text-muted sm:px-2.5 sm:text-xs"
+              aria-label={inStock ? t('add', locale) : t('outOfStock', locale)}
+              className={`inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg bg-[#2A8A21] font-bold text-white transition-colors hover:bg-[#15571E] disabled:cursor-not-allowed disabled:bg-line disabled:text-muted ${
+                compact ? 'px-1 text-[10px]' : 'px-2 text-[11px]'
+              } sm:px-2.5 sm:text-xs`}
             >
-              <ShoppingCartIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              <span>{inStock ? t('add', locale) : t('outOfStock', locale)}</span>
+              <ShoppingCartIcon className={`${compact ? 'h-3 w-3 sm:h-3.5 sm:w-3.5' : 'h-3.5 w-3.5'} shrink-0`} aria-hidden />
+              <span className={compact ? 'min-w-0 truncate' : undefined}>{inStock ? t('add', locale) : t('outOfStock', locale)}</span>
             </motion.button>
           </div>
         </div>

@@ -100,7 +100,7 @@ export function Navbar() {
       </div>
 
       {/* Main White Navigation Bar */}
-      <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+      <div className="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-2 gap-y-2 py-2 sm:h-16 sm:flex-nowrap sm:gap-x-3 sm:gap-y-0 sm:py-0 lg:gap-x-4">
         <Logo />
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex xl:gap-2">
@@ -158,7 +158,7 @@ export function Navbar() {
           </NavLink>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="flex w-full shrink-0 items-center justify-between gap-1.5 sm:w-auto sm:justify-end sm:gap-2.5">
           <button
             type="button"
             onClick={() => setLocale(locale === 'en' ? 'ta' : 'en')}
