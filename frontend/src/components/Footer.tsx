@@ -22,7 +22,7 @@ export function Footer() {
             <Logo light />
             <p className="max-w-sm text-xs italic leading-relaxed text-emerald-100/85">
               {locale === 'ta'
-                ? 'வங்கல், கரூரில் மளிகைப் பொருட்கள், தானியங்கள், சிறுதானியங்கள், பருப்பு, மசாலா, கால்நடை தீவனம், வீட்டு சுத்தம் & பூஜை மற்றும் தேர்ந்தெடுக்கப்பட்ட கருவிகள்.'
+                ? 'வாங்கல், கரூரில் மளிகைப் பொருட்கள், தானியங்கள், சிறுதானியங்கள், பருப்பு, மசாலா, கால்நடை தீவனம், வீட்டு சுத்தம் & பூஜை மற்றும் தேர்ந்தெடுக்கப்பட்ட கருவிகள்.'
                 : 'Groceries, grains, millets, pulses, spices, animal feed, household cleaning & pooja, and selected hardware in Vangal, Karur.'}
             </p>
             <div className="space-y-2 text-xs text-emerald-100/80">
